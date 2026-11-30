@@ -5,7 +5,9 @@ description: Unified Co-Governance protocol uniting the EOS System MCP Control P
 
 # EOS System x Gentleman AI Stack — Unified Antigravity Co-Governance
 
-This skill defines how **EOS System** (Supreme Constitutional Control Plane) and the **Gentleman Programming Ecosystem** (`gentle-ai`, `engram`, `gga`, `context7`, `agent-teams-lite`) operate as a single synergistic architecture inside Google Antigravity without conflicting or overwriting rules.
+This skill defines how **EOS System** (Supreme Constitutional Control Plane) and the **Gentleman Programming Ecosystem** (`gentle-ai`, `engram`, `gga`, `context7`, and vendored SDD skills historically from **archived** `agent-teams-lite`) operate as a single synergistic architecture inside Google Antigravity without conflicting or overwriting rules.
+
+**Pin honesty:** GitHub releases are SoT (`gentle-ai` **v5** / `v5.1.0`). Upstream `Gentleman-Programming/agent-teams-lite` is **archived**; live skills SoT is this repo's `.agents/skills/`. See `docs/governance/GENTLEMAN_STACK_PIN_MATRIX.md`.
 
 ## 1. Division of Responsibilities (Zero Overlap, Maximum Synergy)
 
@@ -16,7 +18,7 @@ This skill defines how **EOS System** (Supreme Constitutional Control Plane) and
 | **Episodic Cross-Session Memory**        | `engram` MCP (`mem_context`, `mem_search`, `mem_save`)                | Recalls decisions/bugfixes across sessions and persists structured `What / Why / Where / Learned` observations.                                      |
 | **Immutable Cryptographic Audit Ledger** | `eos-system` MCP (`eos_sqlite_ledger`)                                | Appends tamper-evident SHA-256 hash-chained receipts into native `node:sqlite` (`WAL` + `FTS5`).                                                     |
 | **Live Framework & SDK Docs**            | `context7` MCP (`resolve-library-id`, `query-docs`)                   | Eliminates API hallucinations when working with external libraries or frameworks.                                                                    |
-| **Lean Sub-Agent SDD Execution**         | `agent-teams-lite` (`sdd-init` .. `sdd-archive`) + `eos-sdd-pipeline` | Delegates exploration, EARS/BDD specs, design, tasks, implementation, and verification to keep primary context lean.                                 |
+| **Lean Sub-Agent SDD Execution**         | Local `.agents/skills/` `sdd-*` (+ archived ATL lineage) + `eos-sdd-pipeline` | Delegates exploration, EARS/BDD specs, design, tasks, implementation, and verification to keep primary context lean. Do not treat archived ATL HEAD as live SoT. |
 | **Compiler AST & Adversarial Review**    | `eos_ast_analyze` + `judgment-day` + `gga`                            | Combines real TypeScript Compiler AST verification, two blind adversarial judge sub-agents, and Gentleman Guardian Angel review against `AGENTS.md`. |
 
 ## 2. End-to-End 6-Phase Co-Governance Workflow

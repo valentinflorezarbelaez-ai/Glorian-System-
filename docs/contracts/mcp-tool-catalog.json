@@ -3,7 +3,7 @@
   "title": "EOS System MCP Tool Catalog Contract",
   "version": "66.0.0",
   "generatedAt": "2026-11-02T19:56:07.008Z",
-  "catalogSha256": "495c180b991ddaf0fccf264ed4907f34085d6c69c3427bc4d5d77f60ad180736",
+  "catalogSha256": "d6cfef07c593b7ea96ec0147da1b5e960d92f6a6e93cc1c6e820a5b8c9ac61bb",
   "totalTools": 254,
   "coreTier0Count": 46,
   "tools": [
@@ -4901,7 +4901,7 @@
     },
     {
       "name": "eos_gentleman_audit",
-      "description": "Audits the unified EOS System + Gentleman Programming AI Ecosystem co-governance stack inside Google Antigravity (eos-system MCP, gentle-ai CLI, engram CLI+MCP, gga+.gga, context7 MCP, and agent-teams-lite SDD + judgment-day skills).",
+      "description": "Audits the unified EOS System + Gentleman Programming AI Ecosystem co-governance stack inside Google Antigravity (eos-system MCP, gentle-ai CLI v5, engram CLI+MCP, gga+.gga, context7 MCP, and vendored SDD + judgment-day skills; agent-teams-lite upstream archived).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -4921,7 +4921,7 @@
     },
     {
       "name": "eos_gentleman_update",
-      "description": "Autonomous Evergreen Auto-Updater for Gentle-AI and the complete Gentleman Programming AI Stack (gentle-ai, engram, gga, agent-teams-lite skills). Checks upstream SemVer tags & commits, verifies SHA-256 checksums, hot-swaps binaries with rollback, and preserves the EOS Constitution.",
+      "description": "Autonomous Evergreen Auto-Updater for Gentle-AI and the Gentleman Programming AI Stack (gentle-ai v5, engram, gga; archived agent-teams-lite force-only). Checks upstream SemVer tags & commits, verifies SHA-256 checksums, hot-swaps binaries with rollback, and preserves the EOS Constitution.",
       "inputSchema": {
         "type": "object",
         "properties": {

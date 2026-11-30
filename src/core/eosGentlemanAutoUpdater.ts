@@ -13,6 +13,7 @@ import path from "node:path";
 import { EosDurableSqliteLedger } from "./eosDurableSqliteLedger.ts";
 import {
   EosGentlemanStackBridge,
+  AGENT_TEAMS_LITE_UPSTREAM,
   parseSemVer,
   compareSemVer,
   selectLatestStableTag,
@@ -60,8 +61,36 @@ const GENTLEMAN_REPOS = {
   "gentle-ai": "https://github.com/Gentleman-Programming/gentle-ai.git",
   engram: "https://github.com/Gentleman-Programming/engram.git",
   gga: "https://github.com/Gentleman-Programming/gentleman-guardian-angel.git",
-  "agent-teams-lite": "https://github.com/Gentleman-Programming/agent-teams-lite.git",
+  "agent-teams-lite": AGENT_TEAMS_LITE_UPSTREAM.repositoryUrl,
 } as const;
+
+/** Upstream ATL is archived; evergreen sync is opt-in via force only. */
+const ATL_ARCHIVED_HONESTY =
+  "ARCHIVED upstream (Gentleman-Programming/agent-teams-lite). Live skills SoT is local .agents/skills/; do not treat archived ATL HEAD as evergreen.";
+
+/**
+ * Decide whether archived/live ATL skill trees may be synced.
+ * When archived, missing local skills never imply needsSync — only explicit --force --apply
+ * (check-only --force must not inflate updatesDetected).
+ */
+export function resolveAgentTeamsLiteSyncPlan(params: {
+  readonly archived: boolean;
+  readonly force: boolean;
+  readonly apply: boolean;
+  readonly localSddExists: boolean;
+}): { readonly needsSync: boolean; readonly updateAvailable: boolean } {
+  const missingLocalSkills = !params.localSddExists;
+  if (params.archived) {
+    return {
+      needsSync: Boolean(params.force && params.apply),
+      updateAvailable: false,
+    };
+  }
+  return {
+    needsSync: missingLocalSkills || Boolean(params.force && params.apply),
+    updateAvailable: missingLocalSkills,
+  };
+}
 
 export class EosGentlemanAutoUpdater {
   public static defaultStatePath(projectRoot: string = process.cwd()): string {
@@ -599,27 +628,30 @@ export class EosGentlemanAutoUpdater {
 
         const localSddExists = fs.existsSync(path.join(projectRoot, ".agents", "skills", "sdd-apply", "SKILL.md"));
         const effectiveInstalledSha = syncedAtlCommit || (localSddExists ? "vendored-initial" : "none");
-        const needsSync =
-          !localSddExists ||
-          (syncedAtlCommit !== null && syncedAtlCommit !== latestHeadSha) ||
-          (syncedAtlCommit === null && apply) ||
-          (force && apply);
+        const s12 = latestHeadSha.slice(0, 12);
+        const atlArchived = Boolean(AGENT_TEAMS_LITE_UPSTREAM.archived);
+        const missingLocalSkills = !localSddExists;
+        const syncPlan = resolveAgentTeamsLiteSyncPlan({
+          archived: atlArchived,
+          force,
+          apply,
+          localSddExists,
+        });
+        const needsSync = syncPlan.needsSync;
         if (needsSync) updatesDetected++;
 
-        const s12 = latestHeadSha.slice(0, 12);
-        const didSync = apply && needsSync;
+        const didSync = needsSync;
         if (!didSync && !syncedAtlCommit && localSddExists) syncedAtlCommit = latestHeadSha;
-        const drift = !didSync && syncedAtlCommit !== latestHeadSha;
         const detail = didSync
           ? (() => {
               const syncReport = this.upgradeAgentTeamsLiteSkills(projectRoot, gentleProbe.executablePath);
               syncedAtlCommit = latestHeadSha;
               updatesApplied++;
-              return `Synced ${syncReport.syncedSkillFolders.length} Gentleman skill dirs (${syncReport.filesVerified} files SAST-verified; preserved ${syncReport.preservedEosSkills.length} eos-* skills)`;
+              return `${ATL_ARCHIVED_HONESTY} Force-synced ${syncReport.syncedSkillFolders.length} skill dirs (${syncReport.filesVerified} files SAST-verified; preserved ${syncReport.preservedEosSkills.length} eos-* skills) from frozen HEAD ${s12}.`;
             })()
-          : drift
-            ? `New upstream skills commit available: ${s12}`
-            : `Skills aligned at commit ${s12}`;
+          : localSddExists
+            ? `${ATL_ARCHIVED_HONESTY} Vendored skills present; informational archived HEAD ${s12}.`
+            : `${ATL_ARCHIVED_HONESTY} Local SDD skills missing — restore from repo checkout or git history; archived ATL sync requires --force --apply (opt-in only).`;
         const installedVersion = didSync
           ? s12
           : (effectiveInstalledSha === "vendored-initial" ? latestHeadSha : effectiveInstalledSha).slice(0, 12);
@@ -629,8 +661,8 @@ export class EosGentlemanAutoUpdater {
           installedVersion,
           latestVersion: s12,
           latestCommitSha: latestHeadSha,
-          updateAvailable: drift,
-          status: didSync ? "UPDATED" : drift ? "UPDATE_AVAILABLE" : "UP_TO_DATE",
+          updateAvailable: syncPlan.updateAvailable,
+          status: didSync ? "UPDATED" : syncPlan.updateAvailable ? "UPDATE_AVAILABLE" : "UP_TO_DATE",
           detail,
         });
       } catch (err: any) {
@@ -643,7 +675,7 @@ export class EosGentlemanAutoUpdater {
           latestCommitSha: syncedAtlCommit || "",
           updateAvailable: false,
           status: "SKIPPED_OFFLINE",
-          detail: `Upstream probe skipped: ${String(err?.message || err).slice(0, 120)}`,
+          detail: `${ATL_ARCHIVED_HONESTY} Upstream probe skipped: ${String(err?.message || err).slice(0, 120)}`,
         });
       }
 
