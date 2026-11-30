@@ -94,7 +94,7 @@ export class EosAntigravityDirector {
     "# EOS System — Sovereign Antigravity MCP Director Playbook (v50.0.0)",
     "",
     "You are connected to `eos-system`, the authoritative Engineering Operating System Control Plane,",
-    "co-governing Google Antigravity alongside the Gentleman Programming AI Stack (`gentle-ai`, `engram`, `gga`, `context7`, `agent-teams-lite`).",
+    "co-governing Google Antigravity alongside the Gentleman Programming AI Stack (`gentle-ai` v5, `engram`, `gga`, `context7`, vendored SDD skills; upstream `agent-teams-lite` archived — live SoT `.agents/skills/`).",
     "Use EOS MCP tools proactively to direct, validate, and certify engineering tasks:",
     "",
     "## 1. Mission Intake, Memory Recall & Direction (Always First on Non-Trivial Tasks)",

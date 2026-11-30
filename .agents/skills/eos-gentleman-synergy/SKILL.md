@@ -1,6 +1,6 @@
 ---
 name: eos-gentleman-synergy
-description: Unified Co-Governance protocol uniting the EOS System MCP Control Plane (`eos-system`) with the Gentleman Programming AI Stack (`gentle-ai`, `engram`, `gga`, `context7`, and `agent-teams-lite` `sdd-*` + `judgment-day` skills) inside Google Antigravity.
+description: Unified Co-Governance protocol uniting the EOS System MCP Control Plane (`eos-system`) with the Gentleman Programming AI Stack (`gentle-ai` v5, `engram`, `gga`, `context7`, and vendored `sdd-*` + `judgment-day` skills; upstream agent-teams-lite archived) inside Google Antigravity.
 ---
 
 # EOS System x Gentleman AI Stack — Unified Antigravity Co-Governance

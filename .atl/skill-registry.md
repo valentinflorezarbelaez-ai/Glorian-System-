@@ -4,7 +4,7 @@
 
 - **Project**: `eos-system` (`Glorian System — Engineering Operating System`)
 - **Runtime**: Node.js `>=24.0.0` (native strip-only TypeScript + `node:sqlite` WAL/FTS5)
-- **Co-Governance**: `eos-system` MCP Control Plane + Gentle AI Stack (`gentle-ai`, `engram 3.7.1`, `gga`, `context7`, `agent-teams-lite`)
+- **Co-Governance**: `eos-system` MCP Control Plane + Gentle AI Stack (`gentle-ai` v5.1.0, `engram` v3.7.2, `gga` v2.10.1, `context7`; vendored SDD skills — upstream `agent-teams-lite` archived; live SoT = `.agents/skills/`)
 - **Fleet Scope**: 9/9 Sovereign Fleet Repositories with OpenSpec & MCP Integration (`Aberamentho-s-Pleroma-music`, `ATP-STRENGTH-1`, `Biblioteca-gnostica-1`, `Control-De-Asistencia-Abopack`, `Crud-slack`, `Donaciones`, `Glorian-System`, `Performance-Talent-Group-1`, `portafolio`)
 
 ## Compact Rules (Auto-Injected into Sub-Agents & Judgment-Day Blind Judges)

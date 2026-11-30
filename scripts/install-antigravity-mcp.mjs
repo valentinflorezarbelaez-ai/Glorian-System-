@@ -271,7 +271,7 @@ export function installAntigravityIntegration(options = {}) {
       {
         name: "eos_gentleman_audit",
         description:
-          "Audits the unified EOS System + Gentleman Programming AI Ecosystem co-governance stack inside Google Antigravity (eos-system MCP, gentle-ai CLI, engram CLI+MCP, gga+.gga, context7 MCP, and agent-teams-lite SDD + judgment-day skills).",
+          "Audits the unified EOS System + Gentleman Programming AI Ecosystem co-governance stack inside Google Antigravity (eos-system MCP, gentle-ai CLI v5, engram CLI+MCP, gga+.gga, context7 MCP, and vendored SDD + judgment-day skills; agent-teams-lite upstream archived).",
         parameters: {
           properties: {
             geminiConfigDir: {
@@ -285,7 +285,7 @@ export function installAntigravityIntegration(options = {}) {
       {
         name: "eos_gentleman_update",
         description:
-          "Autonomous Evergreen Auto-Updater for Gentle-AI and the complete Gentleman Programming AI Stack (gentle-ai, engram, gga, agent-teams-lite skills). Checks upstream SemVer tags & commits, verifies SHA-256 checksums, hot-swaps binaries with rollback, and preserves the EOS Constitution.",
+          "Autonomous Evergreen Auto-Updater for Gentle-AI and the Gentleman Programming AI Stack (gentle-ai v5, engram, gga; archived agent-teams-lite force-only). Checks upstream SemVer tags & commits, verifies SHA-256 checksums, hot-swaps binaries with rollback, and preserves the EOS Constitution.",
         parameters: {
           properties: {
             action: {

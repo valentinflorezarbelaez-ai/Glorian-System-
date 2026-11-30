@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:25d1a8e1-f24c-4b79-b20e-c7c83d85247e",
+  "serialNumber": "urn:uuid:40efaf04-8e4b-47a1-9fa7-c3ed77624389",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-11-30T21:45:37.554Z",
+    "timestamp": "2026-11-30T22:45:31.293Z",
     "tools": [
       {
         "vendor": "Glorian",
@@ -534,7 +534,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "06ce1cecbe8efc8f42a1619f2d729fa97687f483b23bb8387a9861972e935611"
+          "content": "6ea4ed5dc105166195b84206fccf519c3274d9bfb00bc1eda69cc7979f821c07"
         }
       ]
     },
@@ -3376,7 +3376,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "27804172bc2cd8fc51e8286b5441b587d0ed1e2f2ca23d2e4a980b998c388b17"
+          "content": "c8330ddf83ce3ad98e51d2753e0a9604ea907b0c663fb2d5cd1af5142b563568"
         }
       ]
     },
@@ -8094,7 +8094,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "643286a0c04166ae1f45286c5f7fecf56ad16f252632ac51b9cd4a7caacc9d7e"
+          "content": "a982a724a31c97f72ca8869c886359f4ce6c14571129bfd756b5172f73ff4054"
         }
       ]
     },

@@ -431,7 +431,7 @@ export class EosGentlemanStackBridge {
     "1. MEMORY RECALL (Engram MCP): Query `mem_context` / `mem_search` for prior architectural decisions and session handoffs (Gentleman channel doctrine: sessions must not start from zero).",
     "2. SOVEREIGN DIRECTION & LAW IV GATE (EOS MCP): Run `eos_antigravity_direct` / `eos_mission_run` to classify mission profile and enforce External Write Barrier.",
     "3. LIVE DOCUMENTATION (Context7 MCP): Resolve up-to-date framework/SDK contracts via `resolve-library-id` + `query-docs`.",
-    "4. ODD + SDD DELEGATION (gentle-ai + Agent-Teams-Lite + EOS): Inline low-risk work; for large work run `sdd-explore` -> `sdd-spec` (`eos_amplify_prompt` EARS/BDD) -> `sdd-design` -> `sdd-tasks` -> `sdd-apply` with focused explorer/writer/verifier agents.",
+    "4. ODD + SDD DELEGATION (gentle-ai v5 + local `.agents/skills/` SDD + EOS; ATL upstream archived): Inline low-risk work; for large work run `sdd-explore` -> `sdd-spec` (`eos_amplify_prompt` EARS/BDD) -> `sdd-design` -> `sdd-tasks` -> `sdd-apply` with focused explorer/writer/verifier agents.",
     "5. COMPILER AST & ADVERSARIAL DUAL REVIEW (`eos_ast_analyze` + `judgment-day` + `gga`): Freeze the change, run AST check, dual blind review, and Gentleman Guardian Angel rules check before commit leaves the machine.",
     "6. DURABLE DUAL SEAL (`eos_sqlite_ledger` + Engram `mem_save`): Record SHA-256 hash-chained WAL entry and save structured episodic memory (What/Why/Where/Learned).",
   ]);
