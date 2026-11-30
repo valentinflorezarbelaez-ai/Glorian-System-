@@ -1,0 +1,9 @@
+# Portal install root — never commit host node_modules or create-app build output.
+node_modules/
+dist/
+.yarn/
+.yarn-integrity
+*.log
+.env
+.env.*
+!.env.example

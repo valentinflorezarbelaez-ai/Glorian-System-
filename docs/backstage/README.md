@@ -1,24 +1,25 @@
 # Backstage integration (control plane)
 
-**Status:** P0 catalog + TechDocs stub · P1 Soundcheck scorecard entities · P2 TechDocs curated nav + ownership Groups · P2 Layer-0 boundary/consumer scorecards · P2 Software Template golden path · **optional MCP/API scorecard bridge**.  
-**Portal host:** TBD — separate package/repo (for example `apps/backstage/` or sibling `glorian-backstage`). **Never** as a runtime dependency inside `src/core/` (Law V / `dependencies: {}`).
+**Status:** P0 catalog + TechDocs stub · P1 Soundcheck scorecard entities · P2 TechDocs curated nav + ownership Groups · P2 Layer-0 boundary/consumer scorecards · P2 Software Template golden path · **optional MCP/API scorecard bridge** · **P2-H portal host scaffold**.  
+**Portal host:** [`apps/backstage/`](../../apps/backstage/) — thin stub package (`@glorian/backstage-portal-host`), option B. **Full portal runtime is optional / host TBD** (`OPTIONAL_HOST_TBD`). **Never** as a runtime dependency inside `src/core/` or root `package.json` (Law V / `dependencies: {}`).
 
 ## What lives here
 
-| Artifact                                                             | Role                                                                                         |
-| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Root [`catalog-info.yaml`](../../catalog-info.yaml)                  | Backstage `Component` `eos-system-control-plane` + `System` `eos-sovereign-mesh` + Locations |
-| Root [`mkdocs.yml`](../../mkdocs.yml)                                | TechDocs nav: Home / Verify / Fleet / Governance / Ownership / Backstage                     |
-| [`app-config.snippet.yaml`](./app-config.snippet.yaml)               | Portal snippet: **only** root `catalog-info.yaml` (Locations cascade)                        |
-| [`fleet-components.yaml`](./fleet-components.yaml)                   | Component stubs — `metadata.name` = `docs/projects/registry.json` id                         |
-| [`soundcheck-scorecards.yaml`](./soundcheck-scorecards.yaml)         | Resource entities for fleet matrix + five Soundcheck pillars                                 |
-| [`l0-boundary-scorecards.yaml`](./l0-boundary-scorecards.yaml)       | Resource entities for Layer-0 import boundary + consumer moratorium                          |
-| [`ownership.yaml`](./ownership.yaml)                                 | User + squad/tribe Group entities (P2)                                                       |
-| [`scorecard-pillar-map.json`](./scorecard-pillar-map.json)           | Soundcheck pillar → Backstage check ids; receipt shape; posture rules                        |
-| [`l0-boundary-scorecard-map.json`](./l0-boundary-scorecard-map.json) | L0 boundary/consumer → check ids; fail-closed rules; receipt shape                           |
-| [`mcp-api-bridge.md`](./mcp-api-bridge.md)                           | MCP Tier-0 + `/api/scorecard` consumption guide (Host/Origin fail-closed)                    |
-| [`templates/backstage/`](../../templates/backstage/)                 | Software Template + skeleton (catalog-info, AGENTS, verify:strict, CI) — **outside Layer-0** |
-| This folder                                                          | Operator notes until a portal host exists                                                    |
+| Artifact                                                             | Role                                                                                          |
+| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Root [`catalog-info.yaml`](../../catalog-info.yaml)                  | Backstage `Component` `eos-system-control-plane` + `System` `eos-sovereign-mesh` + Locations  |
+| Root [`mkdocs.yml`](../../mkdocs.yml)                                | TechDocs nav: Home / Verify / Fleet / Governance / Ownership / Backstage                      |
+| [`app-config.snippet.yaml`](./app-config.snippet.yaml)               | Portal snippet: **only** root `catalog-info.yaml` (Locations cascade)                         |
+| [`fleet-components.yaml`](./fleet-components.yaml)                   | Component stubs — `metadata.name` = `docs/projects/registry.json` id                          |
+| [`soundcheck-scorecards.yaml`](./soundcheck-scorecards.yaml)         | Resource entities for fleet matrix + five Soundcheck pillars                                  |
+| [`l0-boundary-scorecards.yaml`](./l0-boundary-scorecards.yaml)       | Resource entities for Layer-0 import boundary + consumer moratorium                           |
+| [`ownership.yaml`](./ownership.yaml)                                 | User + squad/tribe Group entities (P2)                                                        |
+| [`scorecard-pillar-map.json`](./scorecard-pillar-map.json)           | Soundcheck pillar → Backstage check ids; receipt shape; posture rules                         |
+| [`l0-boundary-scorecard-map.json`](./l0-boundary-scorecard-map.json) | L0 boundary/consumer → check ids; fail-closed rules; receipt shape                            |
+| [`mcp-api-bridge.md`](./mcp-api-bridge.md)                           | MCP Tier-0 + `/api/scorecard` consumption guide (Host/Origin fail-closed)                     |
+| [`templates/backstage/`](../../templates/backstage/)                 | Software Template + skeleton (catalog-info, AGENTS, verify:strict, CI) — **outside Layer-0**  |
+| [`apps/backstage/`](../../apps/backstage/)                           | Portal host stub + local `app-config.yaml` mirror — **outside Layer-0** (`OPTIONAL_HOST_TBD`) |
+| This folder                                                          | Operator notes + catalog/scorecard SoT for the future portal                                  |
 
 ## Software Templates (golden path)
 
@@ -77,11 +78,23 @@ Portal plugins should **read** EOS receipts — not rescore. Prefer:
 
 Operator guide: [`mcp-api-bridge.md`](./mcp-api-bridge.md). Production: `https://glorian-system.vercel.app/api/scorecard`.
 
+## Portal host scaffold (P2-H / BS-PR-4)
+
+| Item                    | Location                                                                                                            |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Stub package            | [`apps/backstage/package.json`](../../apps/backstage/package.json) (`dependencies: {}` until create-app)            |
+| Operator README         | [`apps/backstage/README.md`](../../apps/backstage/README.md)                                                        |
+| Local app-config mirror | [`apps/backstage/app-config.yaml`](../../apps/backstage/app-config.yaml) (same single-location rule as the snippet) |
+| Isolation script        | `npm run verify:isolation` inside `apps/backstage/`                                                                 |
+| Contract tests          | `test/backstagePortalHostContract.test.mjs`                                                                         |
+
+When a live host is provisioned: install `@backstage/*` **only** under `apps/backstage/` (separate install root — do **not** add npm `workspaces` to the control-plane root).
+
 ## Explicit non-goals (still deferred)
 
 - Full Backstage create-app / yarn workspaces / `@backstage/*` in root `package.json`
 - Nine sibling `catalog-info.yaml` PRs (Law IV external writes — HITL per sibling)
-- Soundcheck UI plugin runtime (host still TBD)
+- Soundcheck UI plugin runtime (portal runtime still `OPTIONAL_HOST_TBD`)
 - Weekly orphan report job / export-surface vanity ceilings (PR-J phase 2)
 - TLC evidence or unrelated OpenSpec / GDD / MCP Tier-0 remediations
 
