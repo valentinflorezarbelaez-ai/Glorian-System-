@@ -391,8 +391,13 @@ export class EosSpotifyAgenticFactory {
       "- Power users: `EOS_MCP_PROFILE=full`. Ultra-tight loops: `essential` (18).",
       "- Prefer **`gh` CLI** for GitHub reads; see `docs/governance/MCP_TIER0_TOKEN_ECONOMY.md`.",
       "",
-      "## 5. Review Checklist (Suggestions Only)",
-      "1. Link planned changes to project requirements.\n2. Run `npm run verify:strict` (or matching formatting/tests/security checks) before release.\n3. Define audio and financial correctness criteria with the relevant product owners.\n4. Treat this generated context as a starting point and verify every recommendation.\n5. Before adding npm packages: read `docs/governance/DEPENDENCY_POLICY_L0.md` and keep Layer-0 `dependencies: {}`.\n",
+      "## 5. Fleet posture (cloud default — WS-3 sealed)",
+      "- **Stable default:** when any `EOS_FLEET_*_PATH` is unset (typical Cursor Cloud / CI), posture is **`CONTROL_PLANE_ONLY`** with `fleetLiveAudit: false`.",
+      "- Do **not** claim `FLEET_VERIFIED`, live Soundcheck success, or fleet-wide `PRODUCTION_READY`. Registry `LEVEL_3_PRODUCTION_AUTHORIZED` ≠ live dogfood.",
+      "- Normative: `docs/governance/CURSOR_ENVIRONMENT_FLEET_POSTURE.md` · operator: `docs/fleet.md` · receipt: `docs/evidence/FLEET_POSTURE_RECEIPT.json`.",
+      "",
+      "## 6. Review Checklist (Suggestions Only)",
+      "1. Link planned changes to project requirements.\n2. Run `npm run verify:strict` (or matching formatting/tests/security checks) before release.\n3. Define audio and financial correctness criteria with the relevant product owners.\n4. Treat this generated context as a starting point and verify every recommendation.\n5. Before adding npm packages: read `docs/governance/DEPENDENCY_POLICY_L0.md` and keep Layer-0 `dependencies: {}`.\n6. Honor fleet posture: unset `EOS_FLEET_*_PATH` ⇒ `CONTROL_PLANE_ONLY` (no LEVEL_3 inflation).\n",
     ].join("\n");
 
     const claudeMd = [
@@ -408,6 +413,9 @@ export class EosSpotifyAgenticFactory {
       "- Policy: `docs/governance/DEPENDENCY_POLICY_L0.md`",
       "- Formal SoT: `openspec/specs/SPEC-002-HEXAGONAL-L0.md` (SPEC-001 Law V).",
       "- Keep `package.json` `dependencies: {}`; `src/core/` may import only `node:` builtins and other `src/core/` modules (`npm run boundary:check`).\n",
+      "## Fleet posture (cloud default)",
+      "- Unset `EOS_FLEET_*_PATH` ⇒ sealed default `CONTROL_PLANE_ONLY` (`fleetLiveAudit: false`). No fleet-wide `PRODUCTION_READY` / LEVEL_3 inflation.",
+      "- Contract: `docs/governance/CURSOR_ENVIRONMENT_FLEET_POSTURE.md` · `docs/fleet.md`.\n",
       "## Code & Architecture Standards",
       "These are repository notes, not verified vendor standards. Review requirements and run matching checks before applying them.\n",
     ].join("\n");

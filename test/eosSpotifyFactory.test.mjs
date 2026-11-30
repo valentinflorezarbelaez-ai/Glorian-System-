@@ -105,6 +105,9 @@ describe("EOS Sovereign Spotify Agentic SDLC Factory Suite (Honk, Xirp, Fleetshi
       assert.ok(ctx.adrCount >= 5);
       assert.ok(ctx.agentsMd.includes("Local Project Context"));
       assert.ok(ctx.agentsMd.includes("Proposed Engineering Conventions (Not Audited)"));
+      assert.ok(ctx.agentsMd.includes("CONTROL_PLANE_ONLY"));
+      assert.ok(ctx.agentsMd.includes("CURSOR_ENVIRONMENT_FLEET_POSTURE"));
+      assert.ok(ctx.claudeMd.includes("CONTROL_PLANE_ONLY"));
       assert.ok(ctx.claudeMd.includes("Local Project Notes"));
       assert.ok(ctx.snapshotFingerprintSha256.length === 64);
     });

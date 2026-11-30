@@ -40,7 +40,7 @@ const postureReceipt = {
   epistemicState: summary.epistemicState,
   generatedAtIso: summary.generatedAtIso,
   specRef: "SPEC-100",
-  remediationRef: "P1-2/PR-G",
+  remediationRef: "P1-2/PR-G → WS-3 sealed cloud default",
   ...summary.postureReceipt,
   averageHealthScore: summary.averageHealthScore,
   totalProjects: summary.totalProjects,

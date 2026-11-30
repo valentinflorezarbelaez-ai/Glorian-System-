@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:a89042bf-e8aa-46bd-bb14-af3a9ef09034",
+  "serialNumber": "urn:uuid:31788330-81f4-49f4-a3e5-7eef2d44b83c",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-11-30T18:48:42.810Z",
+    "timestamp": "2026-11-30T19:27:54.082Z",
     "tools": [
       {
         "vendor": "Glorian",
@@ -7310,7 +7310,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "2db1eb621d01121416ee1f19a5cdff536104309d5f0d59da37fa043bd891bdba"
+          "content": "74690299812e80d0df3c647bbe98b3b7701415ea0dbd64e4a51192ec8c1ee862"
         }
       ]
     },

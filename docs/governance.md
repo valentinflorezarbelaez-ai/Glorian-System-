@@ -7,6 +7,7 @@ Control-plane governance pointers for TechDocs (Backstage `techdocs-ref: dir:.`)
 - **Nightly mutation / flaky ritual:** [governance/NIGHTLY_MUTATION_FLAKY.md](governance/NIGHTLY_MUTATION_FLAKY.md) — Stage 4.6/4.7 SKIP on PR/`verify:strict`; fail-closed nightly with `EOS_MUTATION` / `EOS_FLAKY` (+ `*_ENFORCE`)
 - **Canonical merge gate:** `npm run verify:strict` → `node bin/eos.mjs verify`
 - **MCP / cloud agent operability:** [governance/MCP_AGENT_OPERABILITY.md](governance/MCP_AGENT_OPERABILITY.md) — CLI gate is SoT; optional `eos-system` stdio MCP; Tier-0 profiles → [MCP_TIER0_TOKEN_ECONOMY.md](governance/MCP_TIER0_TOKEN_ECONOMY.md)
+- **Fleet posture (cloud default):** [governance/CURSOR_ENVIRONMENT_FLEET_POSTURE.md](governance/CURSOR_ENVIRONMENT_FLEET_POSTURE.md) — sealed `CONTROL_PLANE_ONLY` when `EOS_FLEET_*_PATH` unset; operator page [fleet.md](fleet.md)
 - **Backstage operator notes:** [backstage/README.md](backstage/README.md)
 - **Ownership (squad / tribe):** [ownership.md](ownership.md)
 

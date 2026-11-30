@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:00e8ace7-0e0b-5696-9c18-ee83d26033dc",
+  "serialNumber": "urn:uuid:cd3db048-ce14-5c51-be55-8d1aa96df511",
   "version": 1,
   "metadata": {
-    "timestamp": "2020-06-25T11:43:35.000Z",
+    "timestamp": "2029-02-05T20:15:04.000Z",
     "component": {
       "type": "application",
       "name": "glorian-system",
@@ -6799,7 +6799,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "2db1eb621d01121416ee1f19a5cdff536104309d5f0d59da37fa043bd891bdba"
+          "content": "74690299812e80d0df3c647bbe98b3b7701415ea0dbd64e4a51192ec8c1ee862"
         }
       ],
       "description": "Glorian System pure Layer-0 kernel module: eosSpotifyAgenticFactory.ts"
@@ -8352,5 +8352,5 @@
       "description": "Glorian System root entrypoint: index.html"
     }
   ],
-  "sha256Receipt": "c89f0574a9f7bb20d3d540420188d9834756676ff2973a7a1efb06c93c19d376"
+  "sha256Receipt": "3c63440932d6e06e0af14b1e34b646a7fec5481ba4319199131e609309583d48"
 }

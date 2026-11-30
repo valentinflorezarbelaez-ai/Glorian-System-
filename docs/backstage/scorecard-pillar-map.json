@@ -22,8 +22,9 @@
   "fleetPosture": {
     "defaultWhenPathsUnset": "CONTROL_PLANE_ONLY",
     "verifiedWhenDogfoodGreen": "FLEET_VERIFIED",
-    "rule": "IF any EOS_FLEET_*_PATH is unset, THEN advertise CONTROL_PLANE_ONLY and SHALL NOT claim live fleet Soundcheck success. FLEET_VERIFIED requires mounted paths + npm run fleet:audit exit 0.",
-    "neverInflateLevel3": true
+    "rule": "WS-3 sealed cloud default: IF any EOS_FLEET_*_PATH is unset, THEN advertise CONTROL_PLANE_ONLY and SHALL NOT claim live fleet Soundcheck success or fleet-wide PRODUCTION_READY. FLEET_VERIFIED requires mounted paths + npm run fleet:audit exit 0.",
+    "neverInflateLevel3": true,
+    "cloudDefaultSealed": true
   },
   "pillars": [
     {
