@@ -90,12 +90,20 @@ Operator guide: [`mcp-api-bridge.md`](./mcp-api-bridge.md). Production: `https:/
 
 When a live host is provisioned: install `@backstage/*` **only** under `apps/backstage/` (separate install root — do **not** add npm `workspaces` to the control-plane root).
 
+## L0 orphan export warn (PR-J / WS-5 phase-1)
+
+1. **Warn job (SoT):** `npm run exports:orphan-warn` → `scripts/verify-orphan-exports.mjs` (weekly workflow `.github/workflows/eos-l0-orphan-export-warn.yml`).
+2. **Baseline budget:** [`docs/quality/l0-orphan-export-budget.json`](../quality/l0-orphan-export-budget.json) — warn when public `package.json` export orphans / surface **grow** above tip baselines (thresholds may only shrink).
+3. **Receipt kind:** `L0_ORPHAN_EXPORT_WARN` (CI artifact; not a Stage 3.03 fail-closed gate).
+4. **Ritual doc:** [`docs/governance/L0_ORPHAN_EXPORT_WARN.md`](../governance/L0_ORPHAN_EXPORT_WARN.md).
+5. **Still deferred (phase-2):** `--fail-on-orphans` vanity ceilings on PR / `verify:strict` (module moratorium remains Stage 3.03).
+
 ## Explicit non-goals (still deferred)
 
 - Full Backstage create-app / yarn workspaces / `@backstage/*` in root `package.json`
 - Nine sibling `catalog-info.yaml` PRs (Law IV external writes — HITL per sibling)
 - Soundcheck UI plugin runtime (portal runtime still `OPTIONAL_HOST_TBD`)
-- Weekly orphan report job / export-surface vanity ceilings (PR-J phase 2)
+- Export-surface vanity ceilings fail-closed on every PR (PR-J phase 2)
 - TLC evidence or unrelated OpenSpec / GDD / MCP Tier-0 remediations
 
 ## Plan pointer

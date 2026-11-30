@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "1.0.0",
+  "specRef": "SPEC-270",
+  "remediationRef": "P2-1/PR-J",
+  "title": "Layer-0 public export-surface orphan warn baseline (phase-1)",
+  "phase": 1,
+  "mode": "warn",
+  "failClosedPhase": 2,
+  "warnOrphanExportsAbove": 96,
+  "warnExportSurfaceAbove": 96,
+  "rationale": "Phase-1 warn-only baseline measured at introduction tip (package.json exports subpaths excluding '.' and './package.json'; orphans = zero in-repo package-name import consumers). Thresholds MAY ONLY stay or shrink. Do not invent a fail-closed vanity ceiling here — that is PR-J phase-2 (CLI --fail-on-orphans), not verify:strict Stage 3.03 (module moratorium remains separate).",
+  "npmScript": "exports:orphan-warn",
+  "cli": "node scripts/verify-orphan-exports.mjs",
+  "receiptKind": "L0_ORPHAN_EXPORT_WARN",
+  "ownerSquad": "group:glorian-control-plane-squad"
+}
