@@ -70,22 +70,24 @@ const ATL_ARCHIVED_HONESTY =
 
 /**
  * Decide whether archived/live ATL skill trees may be synced.
- * When archived, missing local skills never imply needsSync — only explicit --force.
+ * When archived, missing local skills never imply needsSync — only explicit --force --apply
+ * (check-only --force must not inflate updatesDetected).
  */
 export function resolveAgentTeamsLiteSyncPlan(params: {
   readonly archived: boolean;
   readonly force: boolean;
+  readonly apply: boolean;
   readonly localSddExists: boolean;
 }): { readonly needsSync: boolean; readonly updateAvailable: boolean } {
   const missingLocalSkills = !params.localSddExists;
   if (params.archived) {
     return {
-      needsSync: Boolean(params.force),
+      needsSync: Boolean(params.force && params.apply),
       updateAvailable: false,
     };
   }
   return {
-    needsSync: missingLocalSkills || Boolean(params.force),
+    needsSync: missingLocalSkills || Boolean(params.force && params.apply),
     updateAvailable: missingLocalSkills,
   };
 }
@@ -632,12 +634,13 @@ export class EosGentlemanAutoUpdater {
         const syncPlan = resolveAgentTeamsLiteSyncPlan({
           archived: atlArchived,
           force,
+          apply,
           localSddExists,
         });
         const needsSync = syncPlan.needsSync;
         if (needsSync) updatesDetected++;
 
-        const didSync = apply && needsSync;
+        const didSync = needsSync;
         if (!didSync && !syncedAtlCommit && localSddExists) syncedAtlCommit = latestHeadSha;
         const detail = didSync
           ? (() => {

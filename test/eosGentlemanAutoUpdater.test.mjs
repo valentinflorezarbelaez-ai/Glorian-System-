@@ -37,26 +37,38 @@ test("ATL archive honesty: upstream is archived and gentle-ai install pin is /v5
   assert.equal(GENTLE_AI_GO_INSTALL.includes("/v4/"), false);
 });
 
-test("Archived ATL: missing skills never needsSync without --force; unforced apply stays inert", () => {
-  const missingNoForce = resolveAgentTeamsLiteSyncPlan({
+test("Archived ATL: needsSync only with --force --apply; check-only --force stays inert", () => {
+  const missingUnforcedApply = resolveAgentTeamsLiteSyncPlan({
     archived: true,
     force: false,
+    apply: true,
     localSddExists: false,
   });
-  assert.equal(missingNoForce.needsSync, false);
-  assert.equal(missingNoForce.updateAvailable, false);
+  assert.equal(missingUnforcedApply.needsSync, false);
+  assert.equal(missingUnforcedApply.updateAvailable, false);
 
-  const missingForced = resolveAgentTeamsLiteSyncPlan({
+  const checkOnlyForce = resolveAgentTeamsLiteSyncPlan({
     archived: true,
     force: true,
+    apply: false,
     localSddExists: false,
   });
-  assert.equal(missingForced.needsSync, true);
-  assert.equal(missingForced.updateAvailable, false);
+  assert.equal(checkOnlyForce.needsSync, false);
+  assert.equal(checkOnlyForce.updateAvailable, false);
+
+  const forceApply = resolveAgentTeamsLiteSyncPlan({
+    archived: true,
+    force: true,
+    apply: true,
+    localSddExists: false,
+  });
+  assert.equal(forceApply.needsSync, true);
+  assert.equal(forceApply.updateAvailable, false);
 
   const presentNoForce = resolveAgentTeamsLiteSyncPlan({
     archived: true,
     force: false,
+    apply: false,
     localSddExists: true,
   });
   assert.equal(presentNoForce.needsSync, false);
@@ -65,6 +77,7 @@ test("Archived ATL: missing skills never needsSync without --force; unforced app
   const liveMissing = resolveAgentTeamsLiteSyncPlan({
     archived: false,
     force: false,
+    apply: false,
     localSddExists: false,
   });
   assert.equal(liveMissing.needsSync, true);
