@@ -13,11 +13,14 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   AGENT_TEAMS_LITE_UPSTREAM,
   GENTLE_AI_GO_INSTALL,
   EosGentlemanStackBridge,
 } from "../src/core/eosGentlemanStackBridge.ts";
+
+const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 describe("SPEC-155: EosGentlemanStackBridge Co-Governance Protocol", () => {
   it("pin matrix retargets gentle-ai install to /v5 and documents ATL archive", () => {
@@ -49,6 +52,32 @@ describe("SPEC-155: EosGentlemanStackBridge Co-Governance Protocol", () => {
         /* ignore */
       }
     }
+  });
+
+  it("live agent-facing Gentleman surfaces stay honest after #687 (v5 + ATL archived)", () => {
+    const protocol = EosGentlemanStackBridge.CO_GOVERNANCE_PROTOCOL.join("\n").toLowerCase();
+    assert.match(protocol, /archived/);
+    assert.match(protocol, /gentle-ai v5/);
+    assert.equal(protocol.includes("/v4/"), false);
+
+    const antigravityRules = fs.readFileSync(
+      path.join(projectRoot, "integrations/antigravity/eos-governance/rules/AGENTS.md"),
+      "utf8",
+    );
+    assert.match(antigravityRules, /archived/i);
+    assert.match(antigravityRules, /gentle-ai` \*\*v5\*\*/);
+    assert.equal(antigravityRules.includes("/v4/cmd/gentle-ai"), false);
+
+    const installer = fs.readFileSync(path.join(projectRoot, "scripts/install-antigravity-mcp.mjs"), "utf8");
+    assert.match(installer, /gentle-ai CLI v5/);
+    assert.match(installer, /agent-teams-lite upstream archived/);
+    assert.match(installer, /archived agent-teams-lite force-only/);
+    assert.equal(installer.includes("agent-teams-lite SDD + judgment-day skills"), false);
+
+    const skillRegistry = fs.readFileSync(path.join(projectRoot, ".atl/skill-registry.md"), "utf8");
+    assert.match(skillRegistry, /archived/i);
+    assert.match(skillRegistry, /v5\.1\.0/);
+    assert.match(skillRegistry, /v3\.7\.2/);
   });
 
   it("resolves extra tool paths across platforms and custom homeDir", () => {

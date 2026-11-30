@@ -274,7 +274,7 @@ export class EosUniversalAgentSessionContract {
       `ide=${ideFamily} sessionId=${session.sessionId} ` +
       `gentlemanStatus=${alignment.status} readiness=${alignment.readinessScore}/100. ` +
       `Glorian gates writes via eos_agent_session_contract / eos_mission_run; Gentle AI supplies Engram memory, ` +
-      `ODD+SDD workflow (gentle-ai), focused agents, GGA review, Context7 docs, and agent-teams-lite. ` +
+      `ODD+SDD workflow (gentle-ai v5), focused agents, GGA review, Context7 docs, and vendored SDD skills (agent-teams-lite upstream archived). ` +
       `Doctrine: verification over generation; requirements before code; inline low-risk / delegate large; humans keep push/PR/merge. ` +
       `Protocol: ${protocol} ` +
       `Mandatory Glorian DAG before writes: ${session.mandatoryTools.join(", ") || "(none)"}.`

@@ -34,9 +34,9 @@ Use the `eos-system` MCP server tools at the corresponding lifecycle gates:
 
 ## 3. Unified EOS + Gentleman AI Stack Co-Governance (`eos-gentleman-synergy`)
 
-Google Antigravity is co-governed by **EOS System** and the **Gentleman Programming AI Stack** (`gentle-ai`, `engram`, `gga`, `context7`, and `agent-teams-lite`):
+Google Antigravity is co-governed by **EOS System** and the **Gentleman Programming AI Stack** (`gentle-ai` **v5**, `engram`, `gga`, `context7`, and vendored SDD + `judgment-day` skills). Upstream `Gentleman-Programming/agent-teams-lite` is **archived** — live skills SoT is this repo's `.agents/skills/` (see `docs/governance/GENTLEMAN_STACK_PIN_MATRIX.md`).
 
 1. **Episodic Memory (`engram` MCP + `eos_sqlite_ledger`)**: Recall prior context via `mem_context` / `mem_search` at mission start and persist verified decisions via `mem_save` alongside `eos_sqlite_ledger`.
 2. **Live Framework Docs (`context7` MCP)**: Resolve external library documentation via `resolve-library-id` + `query-docs` instead of relying on stale training weights.
-3. **Sub-Agent SDD Orchestration (`sdd-*` + `eos-sdd-pipeline`)**: Combine Gentleman's `agent-teams-lite` phase skills (`sdd-init`, `sdd-explore`, `sdd-propose`, `sdd-spec`, `sdd-design`, `sdd-tasks`, `sdd-apply`, `sdd-verify`, `sdd-archive`) with EOS formal EARS/BDD/TLA+ gates.
+3. **Sub-Agent SDD Orchestration (`sdd-*` + `eos-sdd-pipeline`)**: Combine local vendored phase skills (`sdd-init`, `sdd-explore`, `sdd-propose`, `sdd-spec`, `sdd-design`, `sdd-tasks`, `sdd-apply`, `sdd-verify`, `sdd-archive`; ATL lineage, not archived ATL HEAD) with EOS formal EARS/BDD/TLA+ gates.
 4. **Adversarial Dual Review (`judgment-day` + `gga`)**: Pair parallel blind sub-agent reviews (`judgment-day`) and Gentleman Guardian Angel (`.gga` -> `AGENTS.md`) with `eos_ast_analyze` and `npm run verify:strict`.

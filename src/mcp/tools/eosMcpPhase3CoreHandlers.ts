@@ -251,7 +251,7 @@ export function createPhase3CoreHandlers(deps: Phase3CoreHandlerDeps): Readonly<
             divisionOfLabor: {
               glorian: "constitution, Law IV, session write gates, product/mission golden path",
               gentleAi:
-                "Engram memory, ODD+SDD workflow (gentle-ai), focused agents, GGA native review, Context7 docs, agent-teams-lite; doctrine from gentlemanprogramming.com + YouTube main/VODs",
+                "Engram memory, ODD+SDD workflow (gentle-ai v5), focused agents, GGA native review, Context7 docs, vendored SDD skills (agent-teams-lite upstream archived); doctrine from gentlemanprogramming.com + YouTube main/VODs",
             },
           };
         }
