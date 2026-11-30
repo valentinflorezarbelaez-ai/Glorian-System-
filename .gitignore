@@ -53,3 +53,6 @@ docs/evidence/.chrome-cwv-*/
 .engram/*
 !.engram/config.json
 settings.local.json
+
+# PR-J phase-1 weekly orphan export warn receipt (CI artifact; not tip SoT)
+docs/evidence/L0_ORPHAN_EXPORT_WARN.json

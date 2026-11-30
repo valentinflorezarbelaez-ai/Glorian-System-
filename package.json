@@ -352,6 +352,7 @@
     "vercel:budget": "node scripts/verify-vercel-function-budget.mjs",
     "tlc:gate": "node scripts/run-tlc.mjs",
     "consumers:audit": "node scripts/verify-module-consumers.mjs --check-only --fail-on-unconsumed",
+    "exports:orphan-warn": "node scripts/verify-orphan-exports.mjs",
     "coverage:ratchet": "node scripts/coverage-ratchet.mjs"
   },
   "engines": {

@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:0df62c88-b86c-4087-8c78-3b14bad60090",
+  "serialNumber": "urn:uuid:49398ccf-727f-4bb1-a377-aa5b37d4ffa2",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-11-30T19:27:54.028Z",
+    "timestamp": "2026-11-30T21:45:37.502Z",
     "tools": [
       {
         "type": "application",
@@ -51,7 +51,7 @@
       },
       {
         "name": "eos:sbomReceipt",
-        "value": "sha256:43551250dd1d8f39890889f0e62d73b425227bc8b6008732a5b2edc069a6963a"
+        "value": "sha256:87d5674a226a955989c3da188bde4076894a1d5ddd6efb5b70bd5efb37d8f16b"
       }
     ]
   },

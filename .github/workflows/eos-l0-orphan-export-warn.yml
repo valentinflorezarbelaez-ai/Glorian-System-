@@ -1,0 +1,81 @@
+name: EOS L0 Orphan Export Warn (PR-J phase-1)
+
+# Weekly public export-surface orphan report (warn-only).
+# Grounded in SPEC-270 consumer governance + remediation P2-1 / PR-J.
+# Does NOT fail closed on verify:strict — Stage 3.03 already gates unconsumedModules.
+# Phase-2 fail-closed vanity ceilings stay deferred (not scheduled here).
+on:
+  schedule:
+    - cron: "30 3 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  orphan-export-warn:
+    name: L0 orphan export warn (phase-1)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+
+      - name: Install locked development toolchain
+        run: npm ci --include=dev
+
+      - name: Run orphan export warn audit (phase-1; exit 0)
+        run: |
+          set -o pipefail
+          npm run exports:orphan-warn -- --list 2>&1 | tee orphan-export-warn.txt
+
+      - name: Seal weekly receipt metadata
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const crypto = require("node:crypto");
+            const receiptPath = "docs/evidence/L0_ORPHAN_EXPORT_WARN.json";
+            const receipt = JSON.parse(fs.readFileSync(receiptPath, "utf8"));
+            const report = fs.existsSync("orphan-export-warn.txt")
+              ? fs.readFileSync("orphan-export-warn.txt", "utf8")
+              : "";
+            const sealed = {
+              ...receipt,
+              workflow: process.env.GITHUB_WORKFLOW || "eos-l0-orphan-export-warn",
+              runId: process.env.GITHUB_RUN_ID || null,
+              runAttempt: process.env.GITHUB_RUN_ATTEMPT || null,
+              sha: process.env.GITHUB_SHA || null,
+              reportSha256: crypto.createHash("sha256").update(report).digest("hex"),
+              sealedAtIso: new Date().toISOString(),
+            };
+            fs.writeFileSync(receiptPath, JSON.stringify(sealed, null, 2) + "\n");
+            console.log(JSON.stringify({
+              kind: sealed.kind,
+              warned: sealed.warned,
+              orphanPublicExports: sealed.orphanPublicExports,
+              exportSurfaceSize: sealed.exportSurfaceSize,
+              epistemicState: sealed.epistemicState,
+            }));
+          '
+
+      - name: Upload L0_ORPHAN_EXPORT_WARN artifact
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: L0_ORPHAN_EXPORT_WARN
+          path: |
+            docs/evidence/L0_ORPHAN_EXPORT_WARN.json
+            orphan-export-warn.txt
+          if-no-files-found: warn
+          retention-days: 30
