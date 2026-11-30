@@ -15,6 +15,7 @@ import {
   syncSkillsTreeSafely,
   verifyArchiveChecksum,
 } from "../src/core/eosGentlemanAutoUpdater.ts";
+import { AGENT_TEAMS_LITE_UPSTREAM, GENTLE_AI_GO_INSTALL } from "../src/core/eosGentlemanStackBridge.ts";
 import { maybeTriggerOpportunisticGentlemanUpdate } from "../integrations/antigravity/eos-governance/scripts/eos-hook.mjs";
 import {
   GENTLEMAN_TASK_NAME,
@@ -27,6 +28,13 @@ import { EosMcpServer } from "../src/mcp/eosMcpServer.ts";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const projectRoot = path.resolve(__dirname, "..");
+
+test("ATL archive honesty: upstream is archived and gentle-ai install pin is /v5", () => {
+  assert.equal(AGENT_TEAMS_LITE_UPSTREAM.archived, true);
+  assert.ok(AGENT_TEAMS_LITE_UPSTREAM.liveSkillsSoT.includes(".agents/skills/"));
+  assert.equal(GENTLE_AI_GO_INSTALL.includes("gentle-ai/v5/cmd/gentle-ai@v5.1.0"), true);
+  assert.equal(GENTLE_AI_GO_INSTALL.includes("/v4/"), false);
+});
 
 test("BDD-133: SemVer parser and git ls-remote tag selector choose highest stable version and ignore pre-releases", () => {
   assert.equal(parseSemVer("gentle-ai 4.3.1")?.clean, "4.3.1");

@@ -1,6 +1,6 @@
 {
   "status": "DEGRADED",
-  "timestamp": "2026-11-23T17:38:11.441Z",
+  "timestamp": "2026-11-30T18:04:39.574Z",
   "projectRoot": ".",
   "totalComponents": 4,
   "synchronizedComponents": 3,
@@ -23,14 +23,14 @@
       "name": "SpecBoot Mirrored SDD Skills",
       "category": "SPECBOOT_SKILLS",
       "verified": true,
-      "sha256": "0fda37c354e2fdedb75aa3cb794661ab7e4a34e3456e033a9e50337a04be1224",
-      "details": "20 sovereign SDD and fleet operational skills active in .agents/skills/"
+      "sha256": "8ef9193e6f8fa6210e94250e671b0add9e39850791fdd48c776273dc09816ddd",
+      "details": "22 sovereign SDD and fleet operational skills active in .agents/skills/"
     },
     {
       "name": "Canonical MCP Sovereign Tool Catalog",
       "category": "MCP_CATALOG",
       "verified": true,
-      "sha256": "0e07663a08cbd5821fce7344e9beecc14c45916370d6b50f3865f4bdfdef7190",
+      "sha256": "e5200fbb96f692b277adfcec44aaafcdaf0b2e0d9c85c58082a6ee222aa339b9",
       "details": "Registered 254 tools in full profile (eosMcpToolDefinitions) and 46 tools in curated Tier-0 core profile."
     }
   ],
@@ -38,7 +38,7 @@
     "coreProfile": 46,
     "fullProfile": 254
   },
-  "sha256EvidenceSeal": "10aee7b959d5e72f2e0b69dd71d3cdca4ec5fbb7709a14853cbf3af1338a235c",
+  "sha256EvidenceSeal": "6e00e2be676a3f70d45ad6b3c868fd9021f899feeefa78555ec7f630c7d9f2ca",
   "epistemicState": "LOCAL_SIMULATION",
   "executionMode": "LOCAL_SIMULATION",
   "reproducibleByMergeGate": false,

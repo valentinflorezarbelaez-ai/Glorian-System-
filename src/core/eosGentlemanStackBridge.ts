@@ -5,7 +5,8 @@
  * Audits and coordinates the unified Sovereign Co-Governance stack connecting
  * EOS System (`eos-system` MCP + `eos-governance` hooks) and the complete
  * Gentleman Programming AI Ecosystem (`gentle-ai`, `engram`, `gga`, `context7`,
- * and `agent-teams-lite` SDD + `judgment-day` skills) inside Google Antigravity.
+ * and vendored SDD + `judgment-day` skills historically sourced from archived
+ * `agent-teams-lite`) inside Google Antigravity.
  *
  * Zero external runtime npm dependencies (Law V).
  */
@@ -321,7 +322,28 @@ const REQUIRED_GENTLEMAN_SDD_SKILLS = [
 /**
  * External Gentle-AI canon (Alan Buscaglia / Gentleman Programming).
  * Site + GitHub + primary channel + VODs are first-class references for co-governance.
+ * GitHub releases are SoT for install pins when the marketing site lags majors.
  */
+export interface GentlemanPinMatrix {
+  readonly githubReleasesSoT: Readonly<{
+    "gentle-ai": string;
+    engram: string;
+    gga: string;
+  }>;
+  readonly siteMarketingObserved: Readonly<{
+    "gentle-ai": string;
+    engram: string;
+    gga: string;
+  }>;
+  readonly gentleAiGoInstallModule: string;
+  readonly agentTeamsLite: Readonly<{
+    repositoryUrl: string;
+    archived: true;
+    lastPushObservedIso: string;
+    liveSkillsSoT: string;
+  }>;
+}
+
 export interface GentlemanExternalCanon {
   readonly site: string;
   readonly github: string;
@@ -332,7 +354,19 @@ export interface GentlemanExternalCanon {
   readonly fourLayers: readonly string[];
   readonly operatingPrinciples: readonly string[];
   readonly keyTeachingVideos: readonly { readonly title: string; readonly url: string }[];
+  readonly pinMatrix: GentlemanPinMatrix;
 }
+
+/** GitHub module path for current gentle-ai major (verified go.mod @ v5.1.0). */
+export const GENTLE_AI_GO_INSTALL =
+  "go install github.com/gentleman-programming/gentle-ai/v5/cmd/gentle-ai@v5.1.0" as const;
+
+export const AGENT_TEAMS_LITE_UPSTREAM = deepFreeze({
+  repositoryUrl: "https://github.com/Gentleman-Programming/agent-teams-lite.git",
+  archived: true as const,
+  lastPushObservedIso: "2026-03-26T18:11:06Z",
+  liveSkillsSoT: ".agents/skills/ (vendored SDD + judgment-day + eos-*); not archived ATL HEAD",
+});
 
 export class EosGentlemanStackBridge {
   public static readonly EXTERNAL_CANON: GentlemanExternalCanon = deepFreeze({
@@ -346,7 +380,7 @@ export class EosGentlemanStackBridge {
       "engram",
       "gga",
       "context7",
-      "agent-teams-lite",
+      "agent-teams-lite (archived upstream; local skills mirror is live SoT)",
       "gentle-shell",
       "Gentleman.Dots",
     ]),
@@ -365,6 +399,7 @@ export class EosGentlemanStackBridge {
       "ODD scales: low-risk work stays inline; large work gets a feature document in the user's words",
       "SDD / OpenSpec skills guide the AI; the model is not the process",
       "Review is on by default; humans retain merge authority",
+      "Trust GitHub releases over site marketing when majors diverge; agent-teams-lite is archived",
     ]),
     keyTeachingVideos: Object.freeze([
       {
@@ -376,6 +411,20 @@ export class EosGentlemanStackBridge {
         url: "https://www.youtube.com/watch?v=YOVvo84AAu4",
       },
     ]),
+    pinMatrix: Object.freeze({
+      githubReleasesSoT: Object.freeze({
+        "gentle-ai": "v5.1.0",
+        engram: "v3.7.2",
+        gga: "v2.10.1",
+      }),
+      siteMarketingObserved: Object.freeze({
+        "gentle-ai": "v4.1.1",
+        engram: "v1.20.0",
+        gga: "v2.10.1",
+      }),
+      gentleAiGoInstallModule: GENTLE_AI_GO_INSTALL,
+      agentTeamsLite: AGENT_TEAMS_LITE_UPSTREAM,
+    }),
   });
 
   public static readonly CO_GOVERNANCE_PROTOCOL: readonly string[] = Object.freeze([
@@ -539,7 +588,7 @@ export class EosGentlemanStackBridge {
       versionOrPath: gentleProbe.found ? gentleProbe.versionOutput : "missing",
       detail: gentleProbe.found
         ? `Binary verified at ${gentleProbe.executablePath}`
-        : "Install via Go 1.25.10+: go install github.com/gentleman-programming/gentle-ai/v4/cmd/gentle-ai@latest",
+        : `Install via Go 1.25.10+: ${GENTLE_AI_GO_INSTALL} (GitHub SoT; site may still advertise v4)`,
     });
 
     // 3. Engram Persistent Memory Engine + MCP (20 pts)
@@ -619,9 +668,9 @@ export class EosGentlemanStackBridge {
       passed: skillsOk,
       score: skillsOk ? 15 : Math.floor((activeSddSkills.length / REQUIRED_GENTLEMAN_SDD_SKILLS.length) * 15),
       maxScore: 15,
-      versionOrPath: `${activeSddSkills.length}/${REQUIRED_GENTLEMAN_SDD_SKILLS.length} skills active`,
+      versionOrPath: `${activeSddSkills.length}/${REQUIRED_GENTLEMAN_SDD_SKILLS.length} skills active (ATL upstream archived)`,
       detail: skillsOk
-        ? "All 9 SDD phase skills, judgment-day adversarial dual-judge, and eos-gentleman-synergy active."
+        ? "All 9 SDD phase skills, judgment-day adversarial dual-judge, and eos-gentleman-synergy active in .agents/skills/ (live SoT). Upstream Gentleman-Programming/agent-teams-lite is archived — do not treat archived ATL HEAD as evergreen skills SoT."
         : `Missing skills: ${REQUIRED_GENTLEMAN_SDD_SKILLS.filter((s) => !activeSddSkills.includes(s)).join(", ")}`,
     });
 
