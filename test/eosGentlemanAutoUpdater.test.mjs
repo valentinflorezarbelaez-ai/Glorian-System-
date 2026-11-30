@@ -11,6 +11,7 @@ import {
   compareSemVer,
   hotSwapExecutableWithRollback,
   parseSemVer,
+  resolveAgentTeamsLiteSyncPlan,
   selectLatestStableTag,
   syncSkillsTreeSafely,
   verifyArchiveChecksum,
@@ -34,6 +35,40 @@ test("ATL archive honesty: upstream is archived and gentle-ai install pin is /v5
   assert.ok(AGENT_TEAMS_LITE_UPSTREAM.liveSkillsSoT.includes(".agents/skills/"));
   assert.equal(GENTLE_AI_GO_INSTALL.includes("gentle-ai/v5/cmd/gentle-ai@v5.1.0"), true);
   assert.equal(GENTLE_AI_GO_INSTALL.includes("/v4/"), false);
+});
+
+test("Archived ATL: missing skills never needsSync without --force; unforced apply stays inert", () => {
+  const missingNoForce = resolveAgentTeamsLiteSyncPlan({
+    archived: true,
+    force: false,
+    localSddExists: false,
+  });
+  assert.equal(missingNoForce.needsSync, false);
+  assert.equal(missingNoForce.updateAvailable, false);
+
+  const missingForced = resolveAgentTeamsLiteSyncPlan({
+    archived: true,
+    force: true,
+    localSddExists: false,
+  });
+  assert.equal(missingForced.needsSync, true);
+  assert.equal(missingForced.updateAvailable, false);
+
+  const presentNoForce = resolveAgentTeamsLiteSyncPlan({
+    archived: true,
+    force: false,
+    localSddExists: true,
+  });
+  assert.equal(presentNoForce.needsSync, false);
+
+  // Non-archived legacy: missing skills still advertise sync.
+  const liveMissing = resolveAgentTeamsLiteSyncPlan({
+    archived: false,
+    force: false,
+    localSddExists: false,
+  });
+  assert.equal(liveMissing.needsSync, true);
+  assert.equal(liveMissing.updateAvailable, true);
 });
 
 test("BDD-133: SemVer parser and git ls-remote tag selector choose highest stable version and ignore pre-releases", () => {

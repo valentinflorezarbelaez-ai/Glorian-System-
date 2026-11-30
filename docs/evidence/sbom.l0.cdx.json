@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:0f80461d-417c-5599-9eef-95035da88d90",
+  "serialNumber": "urn:uuid:17b5cf2c-be38-5356-ab15-2ec50d864284",
   "version": 1,
   "metadata": {
-    "timestamp": "2028-03-29T00:13:17.000Z",
+    "timestamp": "2022-08-09T01:30:20.000Z",
     "component": {
       "type": "application",
       "name": "glorian-system",
@@ -3120,7 +3120,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "eb3eb678f171f10b3776dfe1f69bf37d6c84c5082e9fb97ab8da5d8947596dfd"
+          "content": "aa99eacf456d9385aa592526687e343a94e1a49f0925acdd1dd1e75f40e38d09"
         }
       ],
       "description": "Glorian System pure Layer-0 kernel module: eosGentlemanAutoUpdater.ts"
@@ -8352,5 +8352,5 @@
       "description": "Glorian System root entrypoint: index.html"
     }
   ],
-  "sha256Receipt": "e8854f2e3ed42439cb53e677c6fe55178ae8c590af2ab8c8d0e1fc83acd283dc"
+  "sha256Receipt": "1d8b57fb35fa5bcdc1dd33ef2aeaacff579187f19ad8725b5c0dd79cfdd7897d"
 }
