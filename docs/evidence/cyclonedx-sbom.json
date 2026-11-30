@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:31788330-81f4-49f4-a3e5-7eef2d44b83c",
+  "serialNumber": "urn:uuid:25d1a8e1-f24c-4b79-b20e-c7c83d85247e",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-11-30T19:27:54.082Z",
+    "timestamp": "2026-11-30T21:45:37.554Z",
     "tools": [
       {
         "vendor": "Glorian",
