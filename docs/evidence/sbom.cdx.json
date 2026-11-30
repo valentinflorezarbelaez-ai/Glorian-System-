@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:ea4ce9ed-f199-4c2a-8dd9-d09ca86d9506",
+  "serialNumber": "urn:uuid:95173b3e-461a-4483-931c-9d353dffd2ba",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-11-26T02:24:14.236Z",
+    "timestamp": "2026-11-30T18:13:40.014Z",
     "tools": [
       {
         "type": "application",
@@ -31,19 +31,19 @@
     "properties": [
       {
         "name": "eos:lockfileHash",
-        "value": "sha256:8ded73a09141c9ec392b1b0513c7bfe29bcb9e8f72cc7c2f057ed657a9fbddc4"
+        "value": "sha256:1592a9207208774bae86da9e5c1d9d5c4aba92b5d29b2402cd87aba5d3a36203"
       },
       {
         "name": "eos:nodeVersion",
-        "value": "v24.21.0"
+        "value": "v22.23.4"
       },
       {
         "name": "eos:platform",
-        "value": "win32/x64"
+        "value": "linux/x64"
       },
       {
         "name": "eos:hostname",
-        "value": "valentin"
+        "value": "cursor"
       },
       {
         "name": "eos:generatedBy",
@@ -51,18 +51,46 @@
       },
       {
         "name": "eos:sbomReceipt",
-        "value": "sha256:036a44061770ffcd8d45b2b16a1c69a109b8937fcfa313442b9c57d6e050527e"
+        "value": "sha256:a9788746d92a840af3679e6cd9f9738b97e1a44802379b54a68cebfeeba76c50"
       }
     ]
   },
   "components": [
     {
       "type": "platform",
-      "bom-ref": "node:v24.21.0",
+      "bom-ref": "node:v22.23.4",
       "name": "nodejs",
-      "version": "24.21.0",
-      "description": "Node.js runtime — win32/x64",
-      "purl": "pkg:generic/nodejs@24.21.0"
+      "version": "22.23.4",
+      "description": "Node.js runtime — linux/x64",
+      "purl": "pkg:generic/nodejs@22.23.4"
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:@cacheable/memory@2.2.0",
+      "name": "@cacheable/memory",
+      "version": "2.2.0",
+      "scope": "excluded",
+      "purl": "pkg:npm/%40cacheable/memory@2.2.0",
+      "hashes": [
+        {
+          "alg": "SHA512",
+          "content": "0932caa8b22d442122c4401ec03dff8fd0c1dffa3dea0a533c3e1e275bfe0c63a5c594599dc45090662aaa70060ac71877a44d7977c67a2b82a61b0fb6ac887d"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:@cacheable/utils@2.5.0",
+      "name": "@cacheable/utils",
+      "version": "2.5.0",
+      "scope": "excluded",
+      "purl": "pkg:npm/%40cacheable/utils@2.5.0",
+      "hashes": [
+        {
+          "alg": "SHA512",
+          "content": "6ee8a980e5439243d7351e7ec41a43c3b664da7d44bd4eea04908d51c2fbae143ffe47e93973c0bd0e75d4eb34be92d8275a599efb9d372b6442dda1b2ddf0a8"
+        }
+      ]
     },
     {
       "type": "library",
@@ -108,113 +136,85 @@
     },
     {
       "type": "library",
-      "bom-ref": "npm:@eslint/config-array@0.20.1",
+      "bom-ref": "npm:@eslint/config-array@0.23.7",
       "name": "@eslint/config-array",
-      "version": "0.20.1",
+      "version": "0.23.7",
       "scope": "excluded",
-      "purl": "pkg:npm/%40eslint/config-array@0.20.1",
+      "purl": "pkg:npm/%40eslint/config-array@0.23.7",
       "hashes": [
         {
           "alg": "SHA512",
-          "content": "38bd112730bf081ce58b40ebad1df5ab38fa77a8ba326dc7072ba17e5865e0b381896c4dfb78bafedfd94103628b8b6392c5e2f2bd82456d70329580d942d413"
+          "content": "231d6d9998c0eff3a613b44e01f3917bcde1567aa50f32e96551c58c742de66bcb9b5534dea31ec696b12aa1482f7eb6415df64a83da66a98a42bded76a158db"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "npm:@eslint/config-helpers@0.2.3",
+      "bom-ref": "npm:@eslint/config-helpers@0.7.0",
       "name": "@eslint/config-helpers",
-      "version": "0.2.3",
+      "version": "0.7.0",
       "scope": "excluded",
-      "purl": "pkg:npm/%40eslint/config-helpers@0.2.3",
+      "purl": "pkg:npm/%40eslint/config-helpers@0.7.0",
       "hashes": [
         {
           "alg": "SHA512",
-          "content": "bb5f34aa4d949b595ee327f4aee5c7dcf60578465e602de9ff8c024caaebd94d429867731a2dcab58d27b8f0c7e3c509c652820b9443cdb71b8785f45e5aa01e"
+          "content": "0ce6ddfca294b14f85685bf83cbc5245e9e95df41698f5d73f7a4f67afcad4f0ab32edaf42930332e41efc1a987a82dccfcae8d1b54317547138981f54476153"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "npm:@eslint/core@0.14.0",
+      "bom-ref": "npm:@eslint/core@1.2.1",
       "name": "@eslint/core",
-      "version": "0.14.0",
+      "version": "1.2.1",
       "scope": "excluded",
-      "purl": "pkg:npm/%40eslint/core@0.14.0",
+      "purl": "pkg:npm/%40eslint/core@1.2.1",
       "hashes": [
         {
           "alg": "SHA512",
-          "content": "a886d5d3f259afb8920e3a8073ad08a9b2ddb23f460edd7ac50b560fe07bf1dfc7025bf2b0675967aae92471807364f4150c755fab61b123dd9e888629d36d76"
+          "content": "330704d4ff806780ba0d69698a7fce98e039e2698867ffb166e26241de12c81dbda00263377d145bdc2428da6d5b672da78704b2f8652d8fc2b10d6ea070e5a1"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "npm:@eslint/eslintrc@3.3.7",
-      "name": "@eslint/eslintrc",
-      "version": "3.3.7",
-      "scope": "excluded",
-      "purl": "pkg:npm/%40eslint/eslintrc@3.3.7",
-      "hashes": [
-        {
-          "alg": "SHA512",
-          "content": "178da0f3d41de68016b69d24d279d2ae3ce200acdaef0f12553e264ad735f0b64c6916f82751d00072c26a512d0c2c6b4ee92cc7b354f6ab2678bc2939f3ea5b"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "npm:@eslint/js@9.39.5",
+      "bom-ref": "npm:@eslint/js@10.0.1",
       "name": "@eslint/js",
-      "version": "9.39.5",
+      "version": "10.0.1",
       "scope": "excluded",
-      "purl": "pkg:npm/%40eslint/js@9.39.5",
+      "purl": "pkg:npm/%40eslint/js@10.0.1",
       "hashes": [
         {
           "alg": "SHA512",
-          "content": "432c10baccd087bee92170acabdf7c73c85b8524c8fdacd3b72d59e8de7776602e74a1e1cb9ef78f7caf44bb17d814a9f18a4bb680841bc13d0c97bef33521e0"
+          "content": "cde47d939a5de20c6367469b46821ac5d73b2379c392da17664daa3aff6008d5b1de6570127df65518722da46c0e22634ecd31abf4fc99f3edcae5eeec658170"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "npm:@eslint/object-schema@2.1.7",
+      "bom-ref": "npm:@eslint/object-schema@3.0.5",
       "name": "@eslint/object-schema",
-      "version": "2.1.7",
+      "version": "3.0.5",
       "scope": "excluded",
-      "purl": "pkg:npm/%40eslint/object-schema@2.1.7",
+      "purl": "pkg:npm/%40eslint/object-schema@3.0.5",
       "hashes": [
         {
           "alg": "SHA512",
-          "content": "56d00e6b299655f65c9996e9e84da6ca6a43207bf28d7b3fd762ea5988d5c3aaa3adf17e54af9fc86df7902873de79caf92539fcd7873aaad31074bcb173b738"
+          "content": "bea4da504831ce6f980d274495a77a3e24685f8b7c5460e30adb74e739f89d4f35d14231fee34457bfe5649e8ac054e12993b33b1cd7cb8f1d6be368ec765a33"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "npm:@eslint/plugin-kit@0.3.5",
+      "bom-ref": "npm:@eslint/plugin-kit@0.7.3",
       "name": "@eslint/plugin-kit",
-      "version": "0.3.5",
+      "version": "0.7.3",
       "scope": "excluded",
-      "purl": "pkg:npm/%40eslint/plugin-kit@0.3.5",
+      "purl": "pkg:npm/%40eslint/plugin-kit@0.7.3",
       "hashes": [
         {
           "alg": "SHA512",
-          "content": "679909fb0537a00ecc308a9547db72651b6360faf8382d34e10e11c3ba6038a50e2a425f6773b6e27cf75987c646930336670e8b74f040e9a09bb07b4e98a2d3"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "npm:@eslint/plugin-kit/node_modules/@eslint/core@0.15.2",
-      "name": "@eslint/plugin-kit/node_modules/@eslint/core",
-      "version": "0.15.2",
-      "scope": "excluded",
-      "purl": "pkg:npm/%40eslint/plugin-kit/node_modules/@eslint/core@0.15.2",
-      "hashes": [
-        {
-          "alg": "SHA512",
-          "content": "efc31ddff46bc61f37802c6851cd0489c8ae387b08213ccbcb9de6dddf54ca25bccbd0e3d83dbd15e113ab2280f8144aefab674e9e915d66f7a426b2f0eca89a"
+          "content": "2243befca114bf06d5a62511660f8fef317be33e49c5ed14809c559e2f91b681d0e8866279768ed3692669da266a9feafa5e9b73f8dd3c61aa4e386e667bb3d5"
         }
       ]
     },
@@ -304,6 +304,48 @@
     },
     {
       "type": "library",
+      "bom-ref": "npm:@keyv/bigmap@1.3.1",
+      "name": "@keyv/bigmap",
+      "version": "1.3.1",
+      "scope": "excluded",
+      "purl": "pkg:npm/%40keyv/bigmap@1.3.1",
+      "hashes": [
+        {
+          "alg": "SHA512",
+          "content": "59bcc4f6c76642d2b2f2facd3daf41467c19879505e2cd4a4e648ad0a5152e8dde7dfe4195034d5839c53a8b8da4a7cf2839e6b3dc729c98ec3188cc693fda15"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:@keyv/serialize@1.1.1",
+      "name": "@keyv/serialize",
+      "version": "1.1.1",
+      "scope": "excluded",
+      "purl": "pkg:npm/%40keyv/serialize@1.1.1",
+      "hashes": [
+        {
+          "alg": "SHA512",
+          "content": "7579f715984fbf4512fbb76d26c222d91f9ceea5988917a8121e73527b5609fe284a930d89bf050e14a879dea6dd0c99771e612bb88b164624deb371c2df2f4c"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:@types/esrecurse@4.3.1",
+      "name": "@types/esrecurse",
+      "version": "4.3.1",
+      "scope": "excluded",
+      "purl": "pkg:npm/%40types/esrecurse@4.3.1",
+      "hashes": [
+        {
+          "alg": "SHA512",
+          "content": "c490406c389fa398697df0c1b8797463ccb0b306e2029fd68bb63f1ad0204a5672200069a72babc55b9e38f13c2d440ec5d9608ba66a71eeeea04a6a3537a253"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "npm:@types/estree@1.0.10",
       "name": "@types/estree",
       "version": "1.0.10",
@@ -332,15 +374,15 @@
     },
     {
       "type": "library",
-      "bom-ref": "npm:@types/node@24.19.2",
+      "bom-ref": "npm:@types/node@26.6.6",
       "name": "@types/node",
-      "version": "24.19.2",
+      "version": "26.6.6",
       "scope": "excluded",
-      "purl": "pkg:npm/%40types/node@24.19.2",
+      "purl": "pkg:npm/%40types/node@26.6.6",
       "hashes": [
         {
           "alg": "SHA512",
-          "content": "f77778f700962640b237ceccc4ba4d37a2973c2c05c3b6d5520efd986515d4e4b8d09196c150abf27eb50d7092ab3ec257afd57cf91bef179ceee3f633e40759"
+          "content": "333423fbc2b1dd7238d0e994004e90a21e7c64c36cb4d34cc27da77dddea5ac7deee70cd4aa24dcdeb389e3873e801f0ad21ce7df48bc1753ac9be3be10e1aa2"
         }
       ]
     },
@@ -668,29 +710,15 @@
     },
     {
       "type": "library",
-      "bom-ref": "npm:ansi-styles@4.3.0",
-      "name": "ansi-styles",
-      "version": "4.3.0",
-      "scope": "excluded",
-      "purl": "pkg:npm/ansi-styles@4.3.0",
-      "hashes": [
-        {
-          "alg": "SHA512",
-          "content": "cdb07dac22404f5adb8e25436f686a2851cd60bc60b64f0d511c59dc86700f717a36dc5b5d94029e74a2d4b931f880e885d3e5169db6db05402c885e64941212"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "npm:argparse@2.0.1",
+      "bom-ref": "npm:argparse@3.0.4",
       "name": "argparse",
-      "version": "2.0.1",
+      "version": "3.0.4",
       "scope": "excluded",
-      "purl": "pkg:npm/argparse@2.0.1",
+      "purl": "pkg:npm/argparse@3.0.4",
       "hashes": [
         {
           "alg": "SHA512",
-          "content": "f3ef56a9e6db173a57f4e47e59ae8edbd6ac22881e44ccdc1ad00835da4c1c7c80835d1fd3969215505b704a867ff3d7c35123019faadbf6c4060dc3beeacadd"
+          "content": "7f058add9ab6da5e172498f1e667011c68a4224fa126a3bedf674f9b426eafbfabb46e71d6c70e8d27dd4fd64a7961cfa6cc9afe5d071cae2d0c8981913aedbc"
         }
       ]
     },
@@ -710,71 +738,29 @@
     },
     {
       "type": "library",
-      "bom-ref": "npm:brace-expansion@5.0.12",
+      "bom-ref": "npm:brace-expansion@5.1.2",
       "name": "brace-expansion",
-      "version": "5.0.12",
+      "version": "5.1.2",
       "scope": "excluded",
-      "purl": "pkg:npm/brace-expansion@5.0.12",
+      "purl": "pkg:npm/brace-expansion@5.1.2",
       "hashes": [
         {
           "alg": "SHA512",
-          "content": "628bd0debce168b308ac38cd0cc90d4b4d6d79af77aa11211b9c72f1febe47497e770dca8bee6c0a822823de368ae2d94c75a881692d830543854d3d88d12299"
+          "content": "10b858dc911eac805b8605beae1d3ff2096464068caa7d71dc102fa77c9350b4841a8ccc2bfe4f4fa59374182c76f26ac309afecc01034ec9d7d86ef2b55607f"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "npm:callsites@3.1.0",
-      "name": "callsites",
-      "version": "3.1.0",
+      "bom-ref": "npm:cacheable@2.5.0",
+      "name": "cacheable",
+      "version": "2.5.0",
       "scope": "excluded",
-      "purl": "pkg:npm/callsites@3.1.0",
+      "purl": "pkg:npm/cacheable@2.5.0",
       "hashes": [
         {
           "alg": "SHA512",
-          "content": "3fc06302c5ef652f95203508d7584709012fef8613ebb6148b924914d588a8bdb7e6c0668d7e3eab1f4cbaf96ce62bf234435cb71e3ac502d0dda4ee13bb2c69"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "npm:chalk@4.1.2",
-      "name": "chalk",
-      "version": "4.1.2",
-      "scope": "excluded",
-      "purl": "pkg:npm/chalk@4.1.2",
-      "hashes": [
-        {
-          "alg": "SHA512",
-          "content": "a0a9db845c91217a54b9ecfc881326c846b89db8f820e432ba173fc32f6463bfd654f73020ef5503aebc3eef1190eefed06efa48b44e7b2c3d0a9434eb58b898"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "npm:color-convert@2.0.1",
-      "name": "color-convert",
-      "version": "2.0.1",
-      "scope": "excluded",
-      "purl": "pkg:npm/color-convert@2.0.1",
-      "hashes": [
-        {
-          "alg": "SHA512",
-          "content": "4511023ec8fb8aeff16f9a0a61cb051d2a6914d9ec8ffe763954d129be333f9a275f0545df3566993a0d70e7c60be0910e97cafd4e7ce1f320dfc64709a12529"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "npm:color-name@1.1.4",
-      "name": "color-name",
-      "version": "1.1.4",
-      "scope": "excluded",
-      "purl": "pkg:npm/color-name@1.1.4",
-      "hashes": [
-        {
-          "alg": "SHA512",
-          "content": "74ecbedc0b96ddadb035b64722e319a537208c6b8b53fb812ffb9b71917d3976c3a3c7dfe0ef32569e417f479f4bcb84a18a39ab8171edd63d3a04065e002c40"
+          "content": "eb473200ecad89bfcecc1c3524d4a8495fdba0ad40b47af20c88ef54193b5db378ba07e4337f92af2edf1233603cc1a03a3b9a64f029f2bb99d02c5a7f0caaf6"
         }
       ]
     },
@@ -864,15 +850,15 @@
     },
     {
       "type": "library",
-      "bom-ref": "npm:eslint@9.28.0",
+      "bom-ref": "npm:eslint@10.15.0",
       "name": "eslint",
-      "version": "9.28.0",
+      "version": "10.15.0",
       "scope": "excluded",
-      "purl": "pkg:npm/eslint@9.28.0",
+      "purl": "pkg:npm/eslint@10.15.0",
       "hashes": [
         {
           "alg": "SHA512",
-          "content": "a1c821e355614657fdf9f5697bb40acf02e3f5cf767c38aa3a3f18dd2778fd999503806dc783e55183eae29a7d243caea647f5ba96c45de7312f69b0355ee33d"
+          "content": "fb95a0e29fb37b7b06d5612b62050eff71f521021f141ca6554034168fd74de04e2d2e9440851e929489f2c751927eceef08e1f386f9e70feba2a6af1f669272"
         }
       ]
     },
@@ -906,15 +892,15 @@
     },
     {
       "type": "library",
-      "bom-ref": "npm:eslint-plugin-n@17.24.0",
+      "bom-ref": "npm:eslint-plugin-n@18.5.0",
       "name": "eslint-plugin-n",
-      "version": "17.24.0",
+      "version": "18.5.0",
       "scope": "excluded",
-      "purl": "pkg:npm/eslint-plugin-n@17.24.0",
+      "purl": "pkg:npm/eslint-plugin-n@18.5.0",
       "hashes": [
         {
           "alg": "SHA512",
-          "content": "fe00bbfca01899f3673cd39bddebbcbf0f937559d5d3385d4307b1b30e852d76e1ceba158f6d2f467daa2fc9435831a7010d89f0385d7ef5f15fd128c6f111bf"
+          "content": "33bb85e8c4cdfc09fe017aafc886d7abb9e924864e91de5e2a8f2230cbd6adc0d5372655740e93176970d3568a41f08489d45fa6747bf068408d9a2b9573478b"
         }
       ]
     },
@@ -934,57 +920,43 @@
     },
     {
       "type": "library",
-      "bom-ref": "npm:eslint-scope@8.4.0",
+      "bom-ref": "npm:eslint-scope@9.1.2",
       "name": "eslint-scope",
-      "version": "8.4.0",
+      "version": "9.1.2",
       "scope": "excluded",
-      "purl": "pkg:npm/eslint-scope@8.4.0",
+      "purl": "pkg:npm/eslint-scope@9.1.2",
       "hashes": [
         {
           "alg": "SHA512",
-          "content": "b0d5ce7ca0a7ef8aedf1120228cbc94bb5ca57f5e4f6403b0f226bf262629374bb0b0832dea964926c92dae401de388983a54d75977fa43049bb49ef1b63654e"
+          "content": "c52f741f9d5c2b0d2396dc66be61f2d886a2d4b22aadf6f0e7b6fbf70fc9ecc7ef0df90890567e923eb30b7063b54c21d79d07b1249dc5765cb2ebfbda688315"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "npm:eslint-visitor-keys@4.2.1",
+      "bom-ref": "npm:eslint-visitor-keys@5.0.1",
       "name": "eslint-visitor-keys",
-      "version": "4.2.1",
+      "version": "5.0.1",
       "scope": "excluded",
-      "purl": "pkg:npm/eslint-visitor-keys@4.2.1",
+      "purl": "pkg:npm/eslint-visitor-keys@5.0.1",
       "hashes": [
         {
           "alg": "SHA512",
-          "content": "521764e6c7ea71e7bff47feb08e262918cfaee8d1ad93c3684644f386d98d51d9d83b6eb45ed6e1b4c9a3500c7bbe4cefee40f17fe5e09aa6f612987523b7b25"
+          "content": "b43e34787c40df98743c421935e223907a034786238c9a77e1b88cd260efa6505efff981f881c2a870c657ba7117eecc9254ef8a085c08f3d90bbca75b28dd4c"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "npm:eslint/node_modules/@eslint/js@9.28.0",
-      "name": "eslint/node_modules/@eslint/js",
-      "version": "9.28.0",
-      "scope": "excluded",
-      "purl": "pkg:npm/eslint/node_modules/@eslint/js@9.28.0",
-      "hashes": [
-        {
-          "alg": "SHA512",
-          "content": "7e7a928c659dfc2a08a781172315952bfb0703a0ce1cde3ef08c76717e7270e63b2c6d1463c9c7094e69229d9e684d4c73b41df241eca583736174f6a233cbce"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "npm:espree@10.4.0",
+      "bom-ref": "npm:espree@11.2.0",
       "name": "espree",
-      "version": "10.4.0",
+      "version": "11.2.0",
       "scope": "excluded",
-      "purl": "pkg:npm/espree@10.4.0",
+      "purl": "pkg:npm/espree@11.2.0",
       "hashes": [
         {
           "alg": "SHA512",
-          "content": "8fa3c0436b94afbf4f6610633f90b97e197c7b7f459919ce8ec0f99469d6ac553c8b61bbefab412bbfa73fc2ae4144d3c80654c1f42a5c082b547e4c6c7f4261"
+          "content": "ee9dc3ad5108a295b50756af0062ee0928758ee6dcd351f624773c078aaa19b966839808f72ba60600028d6a3826521cd38b9fba0e3127749023c1e44bf460cf"
         }
       ]
     },
@@ -1088,15 +1060,15 @@
     },
     {
       "type": "library",
-      "bom-ref": "npm:file-entry-cache@8.0.0",
+      "bom-ref": "npm:file-entry-cache@11.1.5",
       "name": "file-entry-cache",
-      "version": "8.0.0",
+      "version": "11.1.5",
       "scope": "excluded",
-      "purl": "pkg:npm/file-entry-cache@8.0.0",
+      "purl": "pkg:npm/file-entry-cache@11.1.5",
       "hashes": [
         {
           "alg": "SHA512",
-          "content": "5d74d4c02be2b1ae6869c34644ff527cdb5804d00c8be44fc011666e564417b37bb301d8412ebf65f93b491c31e03e63dc21f6d7560d45ca350c430d55f6429d"
+          "content": "f8f1531c84c8d3c2481a19cda46348f13f229d4a6065f93718d12a7d3f51db3655da21578370afab34a5fee121b3b4d21ae8d84442c400dc83bd2f058fbf92ed"
         }
       ]
     },
@@ -1116,29 +1088,29 @@
     },
     {
       "type": "library",
-      "bom-ref": "npm:flat-cache@4.0.1",
+      "bom-ref": "npm:flat-cache@6.1.23",
       "name": "flat-cache",
-      "version": "4.0.1",
+      "version": "6.1.23",
       "scope": "excluded",
-      "purl": "pkg:npm/flat-cache@4.0.1",
+      "purl": "pkg:npm/flat-cache@6.1.23",
       "hashes": [
         {
           "alg": "SHA512",
-          "content": "7fb71c14f2b7497147a71d795081b2449fc525072db8a674cd5b8dddfac1a381e72b771acbd5445b447ac8f6051c2d0082a86e90fcca8eadb6b790e6032a86cb"
+          "content": "7fef8163da5393ef7cdf12b514bce52e998cd22d33fa31e6c7740448691444c5ee8d0673d64e70cf05fa8639d0f20a1a0f407eb189c32b5c99e8c4f265f51aa8"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "npm:flatted@3.4.4",
+      "bom-ref": "npm:flatted@3.5.0",
       "name": "flatted",
-      "version": "3.4.4",
+      "version": "3.5.0",
       "scope": "excluded",
-      "purl": "pkg:npm/flatted@3.4.4",
+      "purl": "pkg:npm/flatted@3.5.0",
       "hashes": [
         {
           "alg": "SHA512",
-          "content": "e7ec9b841640344271687dd7e5ebc015ab54c4b7c41d2afb9fa91827ed50774994aabe1ebbd8087fa1836d61dff112628c7ae38cef06fa56b5e1294bd92792d5"
+          "content": "1f5adc9867bb51fd0f79872ea8aa1cfbfd3e6f5417e501326b590fc89871e099d97106ad7aad11d0c1818ba68748fba9b49fc4b679cff78fec6b0d0cde93894f"
         }
       ]
     },
@@ -1172,20 +1144,6 @@
     },
     {
       "type": "library",
-      "bom-ref": "npm:globals@14.0.0",
-      "name": "globals",
-      "version": "14.0.0",
-      "scope": "excluded",
-      "purl": "pkg:npm/globals@14.0.0",
-      "hashes": [
-        {
-          "alg": "SHA512",
-          "content": "a1a846bee3064253f0fe2bc86018d54ab5807d62c17a4bb9b693c4d9f38f2e2f961df7c859bba1dad0a38724214c13cc7f913d8c3107e053a64d8818c1b2b0b5"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "npm:globrex@0.1.2",
       "name": "globrex",
       "version": "0.1.2",
@@ -1214,15 +1172,29 @@
     },
     {
       "type": "library",
-      "bom-ref": "npm:has-flag@4.0.0",
-      "name": "has-flag",
-      "version": "4.0.0",
+      "bom-ref": "npm:hashery@1.5.1",
+      "name": "hashery",
+      "version": "1.5.1",
       "scope": "excluded",
-      "purl": "pkg:npm/has-flag@4.0.0",
+      "purl": "pkg:npm/hashery@1.5.1",
       "hashes": [
         {
           "alg": "SHA512",
-          "content": "1329094ff4352a34d672da698080207d23b4b4a56e6548e180caf5ee4a93ba6325e807efdc421295e53ba99533a170c54c01d30c2e0d3a81bf67153712f94c3d"
+          "content": "899c8a1bdebf2703f3d4de79be3d887b6bd76e1bb8e34cdf51f26f4b012a11b78b96e93b3676a97c6a9aecb1f498eb270f14c5f39331f3f77247a1dfa9c6e66d"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:hookified@1.15.1",
+      "name": "hookified",
+      "version": "1.15.1",
+      "scope": "excluded",
+      "purl": "pkg:npm/hookified@1.15.1",
+      "hashes": [
+        {
+          "alg": "SHA512",
+          "content": "32f1bf725b000ead463ccd8a1a8da7c9f6965729fd9da3e25eba887b88d88d735942ddb7f245b2386aecc9cfc3991010f917bac9ea3ac97ff2a0d086e4a00456"
         }
       ]
     },
@@ -1237,20 +1209,6 @@
         {
           "alg": "SHA512",
           "content": "86c053354a904c3c245ad71d608da2d3a63f9d4044b0d10324a8d676280bbde832f240ee2404bcb91969924710a721172f467fa630f2e4706632344227682afa"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "npm:import-fresh@3.3.1",
-      "name": "import-fresh",
-      "version": "3.3.1",
-      "scope": "excluded",
-      "purl": "pkg:npm/import-fresh@3.3.1",
-      "hashes": [
-        {
-          "alg": "SHA512",
-          "content": "4d1dca7eb4d94d82cf07a8d48dfc7a305f56716ac72fdb2ee5339b2b866462005d58a3ce1684a8408744b93b91f36a66b711f6b29586f61e9eb707ebd692c1a9"
         }
       ]
     },
@@ -1312,29 +1270,15 @@
     },
     {
       "type": "library",
-      "bom-ref": "npm:js-yaml@4.3.2",
+      "bom-ref": "npm:js-yaml@5.5.0",
       "name": "js-yaml",
-      "version": "4.3.2",
+      "version": "5.5.0",
       "scope": "excluded",
-      "purl": "pkg:npm/js-yaml@4.3.2",
+      "purl": "pkg:npm/js-yaml@5.5.0",
       "hashes": [
         {
           "alg": "SHA512",
-          "content": "48534ebd227e0e07fff409fdd38631f828129483c2908a5aa38aa8e7596979edb94c845e8dd1f7ae1478119306a0dc77fd33f73bec335ae893165e2ca9b96dcc"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "npm:json-buffer@3.0.1",
-      "name": "json-buffer",
-      "version": "3.0.1",
-      "scope": "excluded",
-      "purl": "pkg:npm/json-buffer@3.0.1",
-      "hashes": [
-        {
-          "alg": "SHA512",
-          "content": "e1b57905f4769aa7d04c99be579b4f3dd7fe669ba1888bd3b8007983c91cad7399a534ff430c15456072c17d68cebea512e3dd6c7c70689966f46ea6236b1f49"
+          "content": "a5a36be0b14814f8de7929b035876b6fc15a7cb2c6fc2af601fdc68dbb072790b12231f8af47367a696645d02da4f02278fd60455ce4e9bb816d53f980130602"
         }
       ]
     },
@@ -1368,15 +1312,15 @@
     },
     {
       "type": "library",
-      "bom-ref": "npm:keyv@4.5.4",
+      "bom-ref": "npm:keyv@5.6.0",
       "name": "keyv",
-      "version": "4.5.4",
+      "version": "5.6.0",
       "scope": "excluded",
-      "purl": "pkg:npm/keyv@4.5.4",
+      "purl": "pkg:npm/keyv@5.6.0",
       "hashes": [
         {
           "alg": "SHA512",
-          "content": "a3154790747f1097f608d5e75b144b5ba9a0ec9c82094706d03b441a62f672d528d4f3538a7d4f52297eafffb8af93295600bf7e7d648ecc7b9a34ae8caa88a7"
+          "content": "0980c3dd23adb07b725de10e458471daa06da432458d14c65d4b66344306cb360e2a3d53137b7271d961a3b900d547f1f4e616673839d901411802d38abcc34b"
         }
       ]
     },
@@ -1410,29 +1354,15 @@
     },
     {
       "type": "library",
-      "bom-ref": "npm:lodash.merge@4.6.2",
-      "name": "lodash.merge",
-      "version": "4.6.2",
-      "scope": "excluded",
-      "purl": "pkg:npm/lodash.merge@4.6.2",
-      "hashes": [
-        {
-          "alg": "SHA512",
-          "content": "d0aa63a97455beb6320ac5f5b3047f5d32b4bdae9542440ce8c368ecfa96efb0728c086801103c11facfd4de3e2a52a3f184b46540ad453fd852e872603ba321"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "npm:minimatch@11.0.5",
+      "bom-ref": "npm:minimatch@11.0.9",
       "name": "minimatch",
-      "version": "11.0.5",
+      "version": "11.0.9",
       "scope": "excluded",
-      "purl": "pkg:npm/minimatch@11.0.5",
+      "purl": "pkg:npm/minimatch@11.0.9",
       "hashes": [
         {
           "alg": "SHA512",
-          "content": "b273e5569a4571859f2cb1501a10f153205c1cdb4c9569a7de3b63ee911a3be0cff29a8bd08bc0cd784c6269f5cfd01236d826c0b05d17149fe2d31407439328"
+          "content": "2821647f28ea7ab3654acb6396120635720a64603fe8ee15e1196167e0ecafadb548f3f0d26ce5ca913d0fd64ea0f89579f1c80fe8fbfd7b8c325a9f0ff17ad1"
         }
       ]
     },
@@ -1503,20 +1433,6 @@
         {
           "alg": "SHA512",
           "content": "2da363b51594058fbecc1e6713f37071aa0cca548f93e4be647341d53cdd6cc24c9f2e9dca7a401aded7fed97f418ab74c8784ea7c47a696e8d8b1b29ab1b93f"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "npm:parent-module@1.0.1",
-      "name": "parent-module",
-      "version": "1.0.1",
-      "scope": "excluded",
-      "purl": "pkg:npm/parent-module@1.0.1",
-      "hashes": [
-        {
-          "alg": "SHA512",
-          "content": "190d84591a5057cfe8f80c3c62ab5f6593df3515996246e2744f64e6ba65fe10b7bed1c705f1a6d887e2eaa595f9ca031a4ad42990311372e8b7991cb11961fa"
         }
       ]
     },
@@ -1620,15 +1536,29 @@
     },
     {
       "type": "library",
-      "bom-ref": "npm:resolve-from@4.0.0",
-      "name": "resolve-from",
-      "version": "4.0.0",
+      "bom-ref": "npm:qified@0.10.1",
+      "name": "qified",
+      "version": "0.10.1",
       "scope": "excluded",
-      "purl": "pkg:npm/resolve-from@4.0.0",
+      "purl": "pkg:npm/qified@0.10.1",
       "hashes": [
         {
           "alg": "SHA512",
-          "content": "a5bfcc6265ecb40932b11171f2988d235b4614d408140def904dc6ab812e035745ea01e9ffebe066ab021896a9bf2f0ddd0fb8a3b170beab8f25c9d9ed1632e2"
+          "content": "f8ec328208bd2314f578f28669f708f3bb9b4a6c6897ab26c09f910070d0971f7ef5c3f01560e22851423ee5a1afd8a09e51a967dbc340bc3aecde1d71354510"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:qified/node_modules/hookified@2.2.0",
+      "name": "qified/node_modules/hookified",
+      "version": "2.2.0",
+      "scope": "excluded",
+      "purl": "pkg:npm/qified/node_modules/hookified@2.2.0",
+      "hashes": [
+        {
+          "alg": "SHA512",
+          "content": "a7f2e017344de457a80f70cb4ba6e451aa5ec9ee84e1223ac89b3a29eb4435dd7c4be141b61a98ab66a62545a9b79cf4110c301de9a27636393aa24610a9b9b8"
         }
       ]
     },
@@ -1690,34 +1620,6 @@
     },
     {
       "type": "library",
-      "bom-ref": "npm:strip-json-comments@3.1.1",
-      "name": "strip-json-comments",
-      "version": "3.1.1",
-      "scope": "excluded",
-      "purl": "pkg:npm/strip-json-comments@3.1.1",
-      "hashes": [
-        {
-          "alg": "SHA512",
-          "content": "e9f3dcf91e22870a8fe8dfda22fd9fd60307f25395b56407a2a0b8c8aea8483555a1cba602c7c2aa39179ea89832198cc12fe61072e9ed57a196ddea97a9448a"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "npm:supports-color@7.2.0",
-      "name": "supports-color",
-      "version": "7.2.0",
-      "scope": "excluded",
-      "purl": "pkg:npm/supports-color@7.2.0",
-      "hashes": [
-        {
-          "alg": "SHA512",
-          "content": "aa9080bd197db2db8e1ef78ab27ec79dc251befe74d6a21a70acd094effe2f0c5cf7ed2adb02f2bf80dfbedf34fc33e7da9a8e06c25d0e2a205c647df8ebf047"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "npm:tapable@2.3.3",
       "name": "tapable",
       "version": "2.3.3",
@@ -1774,15 +1676,15 @@
     },
     {
       "type": "library",
-      "bom-ref": "npm:undici-types@7.24.6",
+      "bom-ref": "npm:undici-types@8.9.0",
       "name": "undici-types",
-      "version": "7.24.6",
+      "version": "8.9.0",
       "scope": "excluded",
-      "purl": "pkg:npm/undici-types@7.24.6",
+      "purl": "pkg:npm/undici-types@8.9.0",
       "hashes": [
         {
           "alg": "SHA512",
-          "content": "591356fac2608f9381378ff42691c5aadab38696e75741ae07e3a8cc0f6008bedaf7ddd2994fb5241642ccb37162c6cc7c87832fe953b29843e6337937e9f4ce"
+          "content": "2930f2453617f2c5a629702290f1c74b273adc244f11331cb728ca16ea5c0ba3812d74f7c6c3747bd685ee6fa6217bad156a545ee79db68c06ee22cece9d2442"
         }
       ]
     },

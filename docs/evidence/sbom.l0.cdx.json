@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:bdca4f26-8f50-5c81-840c-eb21ade732b9",
+  "serialNumber": "urn:uuid:48e2b1cb-db7e-5e60-a86d-bf407ef44c77",
   "version": 1,
   "metadata": {
-    "timestamp": "2020-11-19T14:45:58.000Z",
+    "timestamp": "2028-09-28T23:10:03.000Z",
     "component": {
       "type": "application",
       "name": "glorian-system",
@@ -25,7 +25,7 @@
       },
       {
         "name": "Node.js",
-        "version": "v24.21.0"
+        "version": "v22.23.4"
       }
     ],
     "runtimeDependenciesCount": 0
@@ -7254,7 +7254,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "445ba7f751933b72c2c9f4d70c5378a8baded793387a57a6e81a22baea57a4f6"
+          "content": "94ee04d393d924adcbe5602bbc207f535e4d24538b6f92afbd439c82a0d1c5b1"
         }
       ],
       "description": "Glorian System pure Layer-0 kernel module: eosTlsPeerTransport.ts"
@@ -8034,7 +8034,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "1b29c1e46acba1a48dfaaa4bf8b8db49c5c22576ac0c1a7a66a4ff2ff423b984"
+          "content": "55c2ed04636070171df71d4453e4c361c34f9bffe178b3070d80e14cce56e06c"
         }
       ],
       "description": "Glorian System pure Layer-0 kernel module: eosWorkerTribunal.ts"
@@ -8333,7 +8333,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "b7bad708759c4943de52c7b18e4ec4f17ff071b147b696de51e6a54e06be73cc"
+          "content": "d36ebd873be6043cf498d7d29f99ba8c975d18f37a5bbf45765790409d42bad3"
         }
       ],
       "description": "Glorian System root entrypoint: package.json"
@@ -8352,5 +8352,5 @@
       "description": "Glorian System root entrypoint: index.html"
     }
   ],
-  "sha256Receipt": "3c4eab4a1972c9afc43b149ad9fc56bd9135880ea2ec86e875c166abf9d33e6d"
+  "sha256Receipt": "d1df763ddb2f0115f3809a7e9c1750ff754f9b3d13736e65d866b1f71f4bf392"
 }
