@@ -1,0 +1,44 @@
+# Local operator mirror of docs/backstage/app-config.snippet.yaml
+# NOT a runnable Backstage host by itself — paste into a future create-app
+# app-config.yaml / app-config.production.yaml when the portal runtime is provisioned.
+#
+# Law V: @backstage/* only under apps/backstage/ (never root package.json / src/core/).
+# Law VI: public GitHub / Vercel URLs only — never embed tokens or PATs.
+#
+# Single ingestion path: register ONLY the root catalog-info.yaml.
+# Nested Location entities cascade fleet + scorecards + ownership + templates.
+
+app:
+  title: Glorian Backstage Portal (scaffold)
+  baseUrl: http://localhost:3000
+
+backend:
+  baseUrl: http://localhost:7007
+  listen:
+    port: 7007
+
+catalog:
+  rules:
+    - allow:
+        - Component
+        - System
+        - API
+        - Resource
+        - Location
+        - Template
+        - Group
+        - User
+  locations:
+    - type: url
+      target: https://github.com/valentinflorezarbelaez-ai/Glorian-System-/blob/main/catalog-info.yaml
+      rules:
+        - allow: [Component, System, Location, API, Resource, Template, Group, User]
+
+# Optional Scorecards plugin — values MUST be read from EOS receipts, not recomputed.
+# See docs/backstage/mcp-api-bridge.md and docs/backstage/scorecard-pillar-map.json.
+# scorecards:
+#   eosSoundcheck:
+#     receiptUrl: https://raw.githubusercontent.com/valentinflorezarbelaez-ai/Glorian-System-/main/docs/evidence/SOUNDCHECK_SCORECARD_RECEIPT.json
+#     pillarMapUrl: https://raw.githubusercontent.com/valentinflorezarbelaez-ai/Glorian-System-/main/docs/backstage/scorecard-pillar-map.json
+#     scorecardApiUrl: https://glorian-system.vercel.app/api/scorecard?kind=soundcheck
+#     fleetPostureDefault: CONTROL_PLANE_ONLY

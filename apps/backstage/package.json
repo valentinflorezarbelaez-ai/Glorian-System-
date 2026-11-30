@@ -1,0 +1,25 @@
+{
+  "name": "@glorian/backstage-portal-host",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Isolated Backstage portal host stub for Glorian/EOS (option B). Runtime @backstage/* packages land ONLY here — never in the control-plane root package.json or src/core/. Full create-app is optional / host TBD.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "verify:isolation": "node ./scripts/verify-isolation.mjs",
+    "verify:strict": "npm run verify:isolation"
+  },
+  "dependencies": {},
+  "devDependencies": {},
+  "glorian": {
+    "layer": "portal-host",
+    "isolation": "outside-layer-0",
+    "runtimeStatus": "OPTIONAL_HOST_TBD",
+    "catalogSnippet": "../../docs/backstage/app-config.snippet.yaml",
+    "forbiddenInRoot": ["@backstage/*"],
+    "forbiddenImportsInto": ["src/core/"]
+  }
+}
