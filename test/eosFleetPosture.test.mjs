@@ -113,3 +113,36 @@ test("BDD-PR-G-004: Cursor environment posture doc exists and names both modes",
   assert.ok(body.includes("EOS_FLEET_"));
   assert.ok(body.includes("fleetLiveAudit"));
 });
+
+test("BDD-WS-3-001: GIVEN cloud default WHEN docs sealed THEN CONTROL_PLANE_ONLY is stable default without LEVEL_3 inflation", () => {
+  const postureDoc = fs.readFileSync(
+    path.join(projectRoot, "docs", "governance", "CURSOR_ENVIRONMENT_FLEET_POSTURE.md"),
+    "utf8",
+  );
+  assert.match(postureDoc, /SEALED/i);
+  assert.match(postureDoc, /stable cloud default/i);
+  assert.match(postureDoc, /must not.*inflate|LEVEL_3_PRODUCTION_AUTHORIZED/i);
+  assert.ok(postureDoc.includes("PRODUCTION_READY"));
+
+  const fleetDoc = fs.readFileSync(path.join(projectRoot, "docs", "fleet.md"), "utf8");
+  assert.match(fleetDoc, /Cloud default \(WS-3 sealed\)/);
+  assert.ok(fleetDoc.includes("CONTROL_PLANE_ONLY"));
+  assert.match(fleetDoc, /LEVEL_3_PRODUCTION_AUTHORIZED|LEVEL_3 ≠ live/i);
+
+  const agents = fs.readFileSync(path.join(projectRoot, "AGENTS.md"), "utf8");
+  assert.ok(agents.includes("CONTROL_PLANE_ONLY"));
+  assert.ok(agents.includes("CURSOR_ENVIRONMENT_FLEET_POSTURE"));
+
+  const sealNote = path.join(projectRoot, "docs", "evidence", "FLEET_CLOUD_DEFAULT_POSTURE_NOTE.md");
+  assert.ok(fs.existsSync(sealNote), "WS-3 seal note must exist");
+  const note = fs.readFileSync(sealNote, "utf8");
+  assert.ok(note.includes("CONTROL_PLANE_ONLY"));
+  assert.match(note, /SHALL NOT|must not/i);
+
+  const receipt = JSON.parse(
+    fs.readFileSync(path.join(projectRoot, "docs", "evidence", "FLEET_POSTURE_RECEIPT.json"), "utf8"),
+  );
+  assert.equal(receipt.posture, "CONTROL_PLANE_ONLY");
+  assert.equal(receipt.fleetLiveAudit, false);
+  assert.notEqual(receipt.posture, "FLEET_VERIFIED");
+});

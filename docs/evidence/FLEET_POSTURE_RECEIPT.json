@@ -1,8 +1,8 @@
 {
   "epistemicState": "CONTROL_PLANE_ONLY",
-  "generatedAtIso": "2026-11-23T22:44:46.823Z",
+  "generatedAtIso": "2026-11-30T19:02:46.142Z",
   "specRef": "SPEC-100",
-  "remediationRef": "P1-2/PR-G",
+  "remediationRef": "P1-2/PR-G → WS-3 sealed cloud default",
   "posture": "CONTROL_PLANE_ONLY",
   "fleetLiveAudit": false,
   "envPathsDeclared": 10,

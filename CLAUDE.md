@@ -22,5 +22,9 @@
 - Formal SoT: `openspec/specs/SPEC-002-HEXAGONAL-L0.md` (SPEC-001 Law V).
 - Keep `package.json` `dependencies: {}`; `src/core/` may import only `node:` builtins and other `src/core/` modules (`npm run boundary:check`).
 
+## Fleet posture (cloud default)
+- Unset `EOS_FLEET_*_PATH` ⇒ sealed default `CONTROL_PLANE_ONLY` (`fleetLiveAudit: false`). No fleet-wide `PRODUCTION_READY` / LEVEL_3 inflation.
+- Contract: `docs/governance/CURSOR_ENVIRONMENT_FLEET_POSTURE.md` · `docs/fleet.md`.
+
 ## Code & Architecture Standards
 These are repository notes, not verified vendor standards. Review requirements and run matching checks before applying them.

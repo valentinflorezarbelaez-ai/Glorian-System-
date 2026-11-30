@@ -71,7 +71,7 @@ Default agent turns: `EOS_MCP_PROFILE=core` (~46 tools). Prefer `gh` / Cursor Gi
 ## Audit playbook (cloud without MCP)
 
 1. Run `npm run verify:strict` — exit 0 is gate SoT.
-2. Honor fleet posture: unset `EOS_FLEET_*_PATH` ⇒ `CONTROL_PLANE_ONLY` (no live Soundcheck claims).
+2. Honor fleet posture: unset `EOS_FLEET_*_PATH` ⇒ sealed cloud default `CONTROL_PLANE_ONLY` (no live Soundcheck / LEVEL_3 inflation). See `docs/governance/CURSOR_ENVIRONMENT_FLEET_POSTURE.md`.
 3. If MCP is absent, continue with CLI + `gh` / local ripgrep; do not block audits waiting for invented MCP.
 4. If MCP is present, treat it as assistive context only; still require `verify:strict` before merge claims.
 
