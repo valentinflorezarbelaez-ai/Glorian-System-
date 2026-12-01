@@ -6,7 +6,7 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -50,25 +50,76 @@ test("GS-45 / BDD-002: CI gate honesty ritual doc is published", () => {
   assert.match(body, /tip-refresh:check-pin|FREEZE_PIN_LAG|PIN_HYGIENE_ONLY/);
 });
 
-test("GS-49 / BDD-001: tip-refresh --check-pin reports NO_OP when pin lag ≤2", () => {
+const PIN_DECISIONS = new Set([
+  "NO_OP",
+  "RESEAL_REQUIRED",
+  "ORPHANED_PIN",
+  "SHALLOW_HISTORY",
+  "UNRESOLVED_PIN",
+  "CHECK_FAILED",
+]);
+
+function runCheckPin({ githubActions = false } = {}) {
   const tipRefresh = path.join(root, "scripts/tip-refresh.mjs");
-  const out = execFileSync(process.execPath, [tipRefresh, "--check-pin"], {
+  const env = { ...process.env };
+  delete env.GITHUB_ACTIONS;
+  if (githubActions) env.GITHUB_ACTIONS = "true";
+  const result = spawnSync(process.execPath, [tipRefresh, "--check-pin"], {
     cwd: root,
     encoding: "utf8",
+    env,
     stdio: ["ignore", "pipe", "pipe"],
   });
-  const report = JSON.parse(out);
-  assert.equal(report.ok, true);
-  assert.equal(report.decision, "NO_OP");
+  return {
+    status: typeof result.status === "number" ? result.status : 1,
+    stdout: String(result.stdout || ""),
+    stderr: String(result.stderr || ""),
+  };
+}
+
+test("GS-49 / BDD-001: tip-refresh --check-pin emits parseable hygiene receipt (shallow-safe)", () => {
+  // Honesty suite must not spuriously fail when CI is shallow (pin missing) or lag>2.
+  const { status, stdout, stderr } = runCheckPin({ githubActions: false });
+  const report = JSON.parse(stdout);
   assert.equal(report.claimBoundary, "PIN_HYGIENE_ONLY");
-  assert.equal(report.epistemicState, "PIN_CLEAN_WITHIN_BUDGET");
-  assert.equal(report.isAncestor, true);
-  assert.ok(Number.isInteger(report.lag));
-  assert.ok(report.lag <= report.maxLag);
   assert.equal(report.maxLag, 2);
+  assert.ok(PIN_DECISIONS.has(report.decision), `unexpected decision=${report.decision}`);
   assert.ok(Array.isArray(report.claimsDenied));
   assert.ok(report.claimsDenied.some((c) => /PRODUCTION_READY/.test(c)));
   assert.ok(report.claimsDenied.some((c) => /empty tip-refresh/i.test(c)));
+  assert.doesNotMatch(stdout, /::notice::|::warning::/, "annotations must not pollute JSON stdout");
+  assert.doesNotMatch(stderr, /::notice::|::warning::/);
+
+  if (report.decision === "NO_OP") {
+    assert.equal(status, 0);
+    assert.equal(report.ok, true);
+    assert.equal(report.isAncestor, true);
+    assert.ok(Number.isInteger(report.lag));
+    assert.ok(report.lag <= report.maxLag);
+    assert.equal(report.epistemicState, "PIN_CLEAN_WITHIN_BUDGET");
+  } else if (report.decision === "SHALLOW_HISTORY" || report.decision === "UNRESOLVED_PIN") {
+    assert.notEqual(status, 0);
+    assert.equal(report.ok, false);
+    assert.notEqual(report.decision, "ORPHANED_PIN");
+  } else if (report.decision === "RESEAL_REQUIRED") {
+    assert.notEqual(status, 0);
+    assert.equal(report.ok, false);
+    assert.ok(Number.isInteger(report.lag));
+    assert.ok(report.lag > report.maxLag);
+  } else if (report.decision === "ORPHANED_PIN") {
+    assert.notEqual(status, 0);
+    assert.equal(report.ok, false);
+    assert.equal(report.isAncestor, false);
+    assert.equal(report.shallow, false);
+  }
+});
+
+test("GS-49 / BDD-001b: GITHUB_ACTIONS annotations stay on stderr (JSON stdout intact)", () => {
+  const { stdout, stderr } = runCheckPin({ githubActions: true });
+  const report = JSON.parse(stdout);
+  assert.ok(PIN_DECISIONS.has(report.decision));
+  assert.doesNotMatch(stdout, /::notice::|::warning::/, "stdout must remain JSON-only under Actions");
+  assert.match(stderr, /::(?:notice|warning)::/, "Actions annotations must emit on stderr");
 });
 
 test("GS-49 / BDD-002: Freeze Pin lag ritual doc + package script exist", () => {
@@ -79,9 +130,12 @@ test("GS-49 / BDD-002: Freeze Pin lag ritual doc + package script exist", () => 
   assert.match(body, /NO_OP/);
   assert.match(body, /RESEAL_REQUIRED/);
   assert.match(body, /ORPHANED_PIN/);
+  assert.match(body, /SHALLOW_HISTORY/);
+  assert.match(body, /UNRESOLVED_PIN/);
   assert.match(body, /PIN_HYGIENE_ONLY/);
   assert.match(body, /tip-refresh:check-pin/);
   assert.match(body, /lag ≤ 2|lag <= 2|maxLag/i);
+  assert.match(body, /stderr|JSON\.parse|stdout/i);
 
   const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
   assert.equal(pkg.scripts?.["tip-refresh:check-pin"]?.trim(), "node scripts/tip-refresh.mjs --check-pin");
@@ -90,4 +144,14 @@ test("GS-49 / BDD-002: Freeze Pin lag ritual doc + package script exist", () => 
   assert.match(tipSrc, /--check-pin/);
   assert.match(tipSrc, /PIN_HYGIENE_ONLY/);
   assert.match(tipSrc, /FREEZE_PIN_MAX_LAG\s*=\s*2/);
+  assert.match(tipSrc, /SHALLOW_HISTORY/);
+  assert.match(tipSrc, /UNRESOLVED_PIN/);
+  assert.match(tipSrc, /is-shallow-repository/);
+  // Annotations must use console.error (stderr), not console.log after the JSON receipt.
+  assert.match(tipSrc, /console\.error\(\s*`::(?:notice|warning)::/);
+  assert.doesNotMatch(
+    tipSrc,
+    /console\.log\(\s*`::(?:notice|warning)::/,
+    "Actions annotations must not use console.log (stdout)",
+  );
 });

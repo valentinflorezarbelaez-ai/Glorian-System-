@@ -153,15 +153,51 @@ if (checkCatalog) {
  * Machines / agents decide tip-refresh NO-OP vs reseal without re-deriving policy:
  *   - pin is ancestor of HEAD AND lag ≤ FREEZE_PIN_MAX_LAG → decision NO_OP (exit 0)
  *   - lag > max → RESEAL_REQUIRED (exit 1)
- *   - pin not ancestor → ORPHANED_PIN (exit 1)
+ *   - pin resolves but is not an ancestor → ORPHANED_PIN (exit 1)
+ *   - pin object missing on a shallow clone → SHALLOW_HISTORY (exit 1; not orphan)
+ *   - pin object missing on a full clone → UNRESOLVED_PIN (exit 1; not orphan)
+ *
+ * JSON receipt always on stdout (parseable). Actions `::notice::` / `::warning::`
+ * go to stderr only so GITHUB_ACTIONS never corrupts JSON.parse(stdout).
  *
  * claimBoundary: PIN_HYGIENE_ONLY — green check ≠ PRODUCTION_READY / ≠ FLEET_VERIFIED /
  * ≠ authorization to open an empty tip-refresh PR when NO_OP.
  * See docs/governance/FREEZE_PIN_LAG.md.
  */
+function isShallowGitRepository() {
+  try {
+    return (
+      execFileSync("git", ["rev-parse", "--is-shallow-repository"], {
+        cwd: root,
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "pipe"],
+      }).trim() === "true"
+    );
+  } catch {
+    return false;
+  }
+}
+
+function emitFreezePinReport(report) {
+  // stdout = machine receipt only (must remain JSON.parse-clean).
+  console.log(JSON.stringify(report, null, 2));
+  if (process.env.GITHUB_ACTIONS === "true") {
+    const { decision, lag, isAncestor } = report;
+    if (decision === "NO_OP") {
+      console.error(
+        `::notice::Freeze Pin clean — ancestor lag=${lag}≤${FREEZE_PIN_MAX_LAG}; tip-refresh NO-OP (claimBoundary=PIN_HYGIENE_ONLY)`,
+      );
+    } else {
+      console.error(
+        `::warning::Freeze Pin ${decision} — lag=${lag ?? "n/a"} isAncestor=${isAncestor ?? false}; run tip-refresh + tip-refresh:seal (not empty PR when NO_OP)`,
+      );
+    }
+  }
+}
+
 async function runFreezePinLagCheck() {
   const freezePath = path.join(root, "docs/releases/EOS_FREEZE_GATE_STATUS.md");
-  const fail = (message, extra = {}) => {
+  const emitFail = (message, extra = {}) => {
     const report = {
       ok: false,
       decision: extra.decision || "CHECK_FAILED",
@@ -169,14 +205,21 @@ async function runFreezePinLagCheck() {
       epistemicState: "PIN_HYGIENE_ACTION_REQUIRED",
       maxLag: FREEZE_PIN_MAX_LAG,
       error: message,
+      claimsDenied: [
+        "PRODUCTION_READY",
+        "FLEET_VERIFIED",
+        "empty tip-refresh PR when decision=NO_OP",
+        "ORPHANED_PIN when pin object merely unresolved/shallow",
+      ],
+      policy: "ancestor+lag<=2→NO_OP; shallow/unresolved≠orphan; else tip-refresh + tip-refresh:seal ritual",
       ...extra,
     };
-    console.error(JSON.stringify(report, null, 2));
+    emitFreezePinReport(report);
     process.exit(1);
   };
 
   if (!fs.existsSync(freezePath)) {
-    fail("missing docs/releases/EOS_FREEZE_GATE_STATUS.md");
+    emitFail("missing docs/releases/EOS_FREEZE_GATE_STATUS.md");
   }
 
   const { parseFreezeGatePosture } = await import("../src/core/eosTacticalCommandEngine.ts");
@@ -189,11 +232,11 @@ async function runFreezePinLagCheck() {
     headFull = execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim();
     headShort = execFileSync("git", ["rev-parse", "--short", "HEAD"], { cwd: root, encoding: "utf8" }).trim();
   } catch (err) {
-    fail(`git rev-parse HEAD failed: ${err?.message ?? err}`);
+    emitFail(`git rev-parse HEAD failed: ${err?.message ?? err}`);
   }
 
   if (!pinSha) {
-    fail("Freeze Pin (HEAD) missing or unparseable (tip must be ACTIVE_FREEZE_GATE_PINNED)", {
+    emitFail("Freeze Pin (HEAD) missing or unparseable (tip must be ACTIVE_FREEZE_GATE_PINNED)", {
       tipPinned,
       head: headFull,
       headShort,
@@ -201,19 +244,32 @@ async function runFreezePinLagCheck() {
     });
   }
 
+  const shallow = isShallowGitRepository();
   let pinFull;
   try {
-    pinFull = execFileSync("git", ["rev-parse", "--verify", pinSha], { cwd: root, encoding: "utf8" }).trim();
+    pinFull = execFileSync("git", ["rev-parse", "--verify", pinSha], {
+      cwd: root,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    }).trim();
   } catch {
-    fail(`Freeze Pin ${pinSha} is not a resolvable git object`, {
-      tipPinned,
-      pinShort: pinSha,
-      head: headFull,
-      headShort,
-      decision: "ORPHANED_PIN",
-      isAncestor: false,
-      lag: null,
-    });
+    // Shallow Actions checkouts (fetch-depth: 1) omit ancestor pins — not a squash orphan.
+    const decision = shallow ? "SHALLOW_HISTORY" : "UNRESOLVED_PIN";
+    emitFail(
+      shallow
+        ? `Freeze Pin ${pinSha} unresolved on shallow clone (fetch-depth may omit ancestors); not ORPHANED_PIN`
+        : `Freeze Pin ${pinSha} is not a resolvable git object on a non-shallow clone`,
+      {
+        tipPinned,
+        pinShort: pinSha,
+        head: headFull,
+        headShort,
+        decision,
+        isAncestor: false,
+        lag: null,
+        shallow,
+      },
+    );
   }
 
   let isAncestor = false;
@@ -226,6 +282,25 @@ async function runFreezePinLagCheck() {
     isAncestor = true;
   } catch {
     isAncestor = false;
+  }
+
+  // Pin resolves but ancestry cannot be proven on a truncated history → SHALLOW_HISTORY,
+  // never ORPHANED_PIN (true orphan requires a full graph where pin is reachable yet not ancestor).
+  if (!isAncestor && shallow) {
+    emitFail(
+      `Freeze Pin ${pinSha} resolves but ancestry is inconclusive on shallow clone; not ORPHANED_PIN`,
+      {
+        tipPinned,
+        pinSha: pinFull,
+        pinShort: pinSha,
+        head: headFull,
+        headShort,
+        decision: "SHALLOW_HISTORY",
+        isAncestor: false,
+        lag: null,
+        shallow: true,
+      },
+    );
   }
 
   let lag = null;
@@ -254,29 +329,19 @@ async function runFreezePinLagCheck() {
     maxLag: FREEZE_PIN_MAX_LAG,
     tipPinned,
     isAncestor,
+    shallow,
     claimBoundary: "PIN_HYGIENE_ONLY",
     epistemicState: decision === "NO_OP" ? "PIN_CLEAN_WITHIN_BUDGET" : "PIN_HYGIENE_ACTION_REQUIRED",
     claimsDenied: [
       "PRODUCTION_READY",
       "FLEET_VERIFIED",
       "empty tip-refresh PR when decision=NO_OP",
+      "ORPHANED_PIN when pin object merely unresolved/shallow",
     ],
-    policy: "ancestor+lag<=2→NO_OP; else tip-refresh + tip-refresh:seal ritual",
+    policy: "ancestor+lag<=2→NO_OP; shallow/unresolved≠orphan; else tip-refresh + tip-refresh:seal ritual",
   };
 
-  console.log(JSON.stringify(report, null, 2));
-
-  if (process.env.GITHUB_ACTIONS === "true") {
-    if (decision === "NO_OP") {
-      console.log(
-        `::notice::Freeze Pin clean — ancestor lag=${lag}≤${FREEZE_PIN_MAX_LAG}; tip-refresh NO-OP (claimBoundary=PIN_HYGIENE_ONLY)`,
-      );
-    } else {
-      console.log(
-        `::warning::Freeze Pin ${decision} — lag=${lag ?? "n/a"} isAncestor=${isAncestor}; run tip-refresh + tip-refresh:seal (not empty PR when NO_OP)`,
-      );
-    }
-  }
+  emitFreezePinReport(report);
 
   if (decision !== "NO_OP") process.exit(1);
 }
