@@ -26,7 +26,7 @@ Weekly L0 orphan export warn (`exports:orphan-warn`) seals `ratchetStatus` (`HEA
 
 ## Freeze Pin lag honesty
 
-`npm run tip-refresh:check-pin` emits `decision` (`NO_OP` \| `RESEAL_REQUIRED` \| `ORPHANED_PIN`) with `claimBoundary: PIN_HYGIENE_ONLY`. Ancestor + lag ≤2 → **NO-OP** (stand down; no empty tip-refresh PR). See [`FREEZE_PIN_LAG.md`](./FREEZE_PIN_LAG.md).
+`npm run tip-refresh:check-pin` emits `decision` (`NO_OP` \| `RESEAL_REQUIRED` \| `ORPHANED_PIN` \| `SHALLOW_HISTORY` \| `UNRESOLVED_PIN`) with `claimBoundary: PIN_HYGIENE_ONLY`. Ancestor + lag ≤2 → **NO-OP** (stand down; no empty tip-refresh PR). Actions job [`.github/workflows/eos-freeze-pin-lag-check.yml`](../../.github/workflows/eos-freeze-pin-lag-check.yml) runs that CLI on **`main` pushes** (full history) — not on pull requests. See [`FREEZE_PIN_LAG.md`](./FREEZE_PIN_LAG.md).
 
 ## Explicit non-goals
 

@@ -1,0 +1,99 @@
+name: EOS Freeze Pin Lag Check (GS-51)
+
+# Post-merge Freeze Pin hygiene on main (GS-49 CLI → Actions).
+# Grounded in docs/governance/FREEZE_PIN_LAG.md · claimBoundary: PIN_HYGIENE_ONLY.
+# Runs only on main (+ manual dispatch). NOT on pull_request — feature-branch lag
+# would false-fail RESEAL_REQUIRED even when origin/main pin is clean.
+# Shallow checkouts must never be labeled ORPHANED_PIN → fetch-depth: 0.
+# Green job ≠ PRODUCTION_READY / ≠ FLEET_VERIFIED / ≠ empty tip-refresh when NO_OP.
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  freeze-pin-lag-check:
+    name: Freeze Pin lag hygiene (check-pin)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout Repository (full history)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+
+      - name: Run tip-refresh:check-pin (exit 0 iff NO_OP)
+        id: check_pin
+        run: |
+          set -o pipefail
+          # Capture exit code: bash -e + pipefail would otherwise abort before
+          # replaying ::warning:: / ::notice:: on RESEAL_REQUIRED / ORPHANED_PIN.
+          set +e
+          npm run tip-refresh:check-pin 2>check-pin.stderr.txt | tee check-pin.json
+          status=${PIPESTATUS[0]}
+          set -e
+          if [ -s check-pin.stderr.txt ]; then
+            cat check-pin.stderr.txt >&2
+          fi
+          exit "${status}"
+
+      - name: Print Freeze Pin hygiene honesty summary
+        if: always()
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const path = "check-pin.json";
+            if (!fs.existsSync(path)) {
+              console.log("No check-pin.json — step may have failed before JSON write.");
+              process.exit(0);
+            }
+            const raw = fs.readFileSync(path, "utf8").trim();
+            let r;
+            try {
+              r = JSON.parse(raw);
+            } catch (err) {
+              console.log("check-pin.json was not parseable JSON:", err.message);
+              process.exit(0);
+            }
+            console.log("======================================================================");
+            console.log(" FREEZE PIN LAG HYGIENE (GS-51 / Actions)");
+            console.log("======================================================================");
+            console.log(` decision        : ${r.decision || "UNKNOWN"}`);
+            console.log(` lag / maxLag    : ${r.lag ?? "n/a"} / ${r.maxLag ?? 2}`);
+            console.log(` pin / head      : ${r.pinShort || r.pinSha || "?"} / ${r.headShort || r.head || "?"}`);
+            console.log(` tipPinned       : ${r.tipPinned}`);
+            console.log(` isAncestor      : ${r.isAncestor}`);
+            console.log(` shallow         : ${r.shallow}`);
+            console.log(` claimBoundary   : ${r.claimBoundary || "PIN_HYGIENE_ONLY"}`);
+            console.log(` epistemicState  : ${r.epistemicState || "UNKNOWN"}`);
+            console.log("----------------------------------------------------------------------");
+            console.log(" Green job ≠ PRODUCTION_READY / ≠ FLEET_VERIFIED.");
+            console.log(" NO_OP ⇒ stand down — do NOT open an empty tip-refresh PR.");
+            console.log(" SHALLOW_HISTORY ⇒ deepen fetch; never treat as ORPHANED_PIN.");
+            console.log(" RESEAL_REQUIRED / ORPHANED_PIN ⇒ tip-refresh + tip-refresh:seal.");
+          '
+
+      - name: Upload freeze-pin check-pin artifact
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: FREEZE_PIN_LAG_CHECK
+          path: |
+            check-pin.json
+            check-pin.stderr.txt
+          if-no-files-found: warn
+          retention-days: 30
