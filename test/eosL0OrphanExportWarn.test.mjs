@@ -16,6 +16,7 @@ import {
   emitOrphanWarnPathAnnotations,
   extractImportSpecifiers,
   loadOrphanExportBudget,
+  resolveOrphanAxisStatus,
   resolveOrphanRatchetStatus,
   verifyOrphanExports,
 } from "../scripts/verify-orphan-exports.mjs";
@@ -97,7 +98,7 @@ test("PR-J phase-1: budget + ritual + npm script are published", () => {
 });
 
 test("GS-47 / BDD-001: resolveOrphanRatchetStatus distinguishes HEADROOM / AT_FLOOR / BREACHED", () => {
-  assert.equal(
+  assert.deepEqual(
     resolveOrphanRatchetStatus({
       orphanPublicExports: 90,
       exportSurfaceSize: 90,
@@ -105,9 +106,9 @@ test("GS-47 / BDD-001: resolveOrphanRatchetStatus distinguishes HEADROOM / AT_FL
       warnExportSurfaceAbove: 96,
       warned: false,
     }),
-    "HEADROOM",
+    { ratchetStatus: "HEADROOM", orphanAxis: "HEADROOM", surfaceAxis: "HEADROOM" },
   );
-  assert.equal(
+  assert.deepEqual(
     resolveOrphanRatchetStatus({
       orphanPublicExports: 96,
       exportSurfaceSize: 96,
@@ -115,9 +116,9 @@ test("GS-47 / BDD-001: resolveOrphanRatchetStatus distinguishes HEADROOM / AT_FL
       warnExportSurfaceAbove: 96,
       warned: false,
     }),
-    "AT_FLOOR",
+    { ratchetStatus: "AT_FLOOR", orphanAxis: "AT_FLOOR", surfaceAxis: "AT_FLOOR" },
   );
-  assert.equal(
+  assert.deepEqual(
     resolveOrphanRatchetStatus({
       orphanPublicExports: 97,
       exportSurfaceSize: 96,
@@ -125,8 +126,39 @@ test("GS-47 / BDD-001: resolveOrphanRatchetStatus distinguishes HEADROOM / AT_FL
       warnExportSurfaceAbove: 96,
       warned: true,
     }),
-    "BREACHED",
+    { ratchetStatus: "BREACHED", orphanAxis: "BREACHED", surfaceAxis: "AT_FLOOR" },
   );
+});
+
+test("GS-47 / BDD-001b: mixed axes stay composite AT_FLOOR (never false HEADROOM)", () => {
+  // Consumers land → orphan count drops; surface size still at budget ceiling.
+  const mixed = resolveOrphanRatchetStatus({
+    orphanPublicExports: 90,
+    exportSurfaceSize: 96,
+    warnOrphanExportsAbove: 96,
+    warnExportSurfaceAbove: 96,
+    warned: false,
+  });
+  assert.equal(mixed.orphanAxis, "HEADROOM");
+  assert.equal(mixed.surfaceAxis, "AT_FLOOR");
+  assert.equal(mixed.ratchetStatus, "AT_FLOOR");
+  assert.notEqual(mixed.ratchetStatus, "HEADROOM");
+
+  // Mirror: surface shrinks via export deletion; orphans still at floor.
+  const mirror = resolveOrphanRatchetStatus({
+    orphanPublicExports: 96,
+    exportSurfaceSize: 90,
+    warnOrphanExportsAbove: 96,
+    warnExportSurfaceAbove: 96,
+    warned: false,
+  });
+  assert.equal(mirror.orphanAxis, "AT_FLOOR");
+  assert.equal(mirror.surfaceAxis, "HEADROOM");
+  assert.equal(mirror.ratchetStatus, "AT_FLOOR");
+
+  assert.equal(resolveOrphanAxisStatus(96, 96), "AT_FLOOR");
+  assert.equal(resolveOrphanAxisStatus(90, 96), "HEADROOM");
+  assert.equal(resolveOrphanAxisStatus(97, 96), "BREACHED");
 });
 
 test("GS-47 / BDD-002: tip receipt seals AT_FLOOR + WARN_PATH_ONLY claim boundary", () => {
@@ -140,6 +172,8 @@ test("GS-47 / BDD-002: tip receipt seals AT_FLOOR + WARN_PATH_ONLY claim boundar
       failOnOrphans: false,
     });
     assert.equal(receipt.ratchetStatus, "AT_FLOOR");
+    assert.equal(receipt.orphanAxis, "AT_FLOOR");
+    assert.equal(receipt.surfaceAxis, "AT_FLOOR");
     assert.equal(receipt.claimBoundary, "WARN_PATH_ONLY");
     assert.equal(receipt.budgetRatchetStatus, "AT_FLOOR");
     assert.equal(receipt.measuredOrphanExportsAtTip, receipt.warnOrphanExportsAbove);
@@ -147,6 +181,8 @@ test("GS-47 / BDD-002: tip receipt seals AT_FLOOR + WARN_PATH_ONLY claim boundar
     assert.equal(receipt.warned, false);
     const written = JSON.parse(fs.readFileSync(receiptPath, "utf8"));
     assert.equal(written.ratchetStatus, "AT_FLOOR");
+    assert.equal(written.orphanAxis, "AT_FLOOR");
+    assert.equal(written.surfaceAxis, "AT_FLOOR");
     assert.equal(written.claimBoundary, "WARN_PATH_ONLY");
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
@@ -164,14 +200,17 @@ test("GS-47 / BDD-003: emitOrphanWarnPathAnnotations prints Actions notice for A
   try {
     emitOrphanWarnPathAnnotations({
       ratchetStatus: "AT_FLOOR",
+      orphanAxis: "HEADROOM",
+      surfaceAxis: "AT_FLOOR",
       warned: false,
-      orphanPublicExports: 96,
+      orphanPublicExports: 90,
       exportSurfaceSize: 96,
       warnOrphanExportsAbove: 96,
       warnExportSurfaceAbove: 96,
     });
     assert.ok(lines.some((l) => l.includes("::notice title=L0 orphan export AT_FLOOR::")));
-    assert.ok(lines.some((l) => /AT_FLOOR/.test(l)));
+    assert.ok(lines.some((l) => /mixed-axis floor/i.test(l)));
+    assert.ok(lines.some((l) => /surfaceAxis=AT_FLOOR/.test(l)));
   } finally {
     console.log = originalLog;
     console.warn = originalWarn;

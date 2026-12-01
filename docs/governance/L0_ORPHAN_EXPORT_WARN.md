@@ -26,11 +26,13 @@ Baselines **MAY ONLY stay or shrink** (same discipline as other quality budgets)
 
 ## Warn-path honesty (AT_FLOOR)
 
+Per-axis fields `orphanAxis` / `surfaceAxis` are sealed alongside composite `ratchetStatus`. Composite is the **most constrained** axis: `HEADROOM` only when **both** axes are below budget. Mixed (e.g. orphans drop via consumers while surface stays at budget) stays composite `AT_FLOOR` so CLI/receipts never claim surface growth room that does not exist.
+
 | `ratchetStatus` | Meaning | Operator reading |
 | --- | --- | --- |
-| `HEADROOM` | Measured counts **below** both budgets | Room to absorb small surface growth before warn |
-| `AT_FLOOR` | Measured **equals** both budgets | **No shrink** until package-name consumers land or exports are deleted; weekly green ≠ healthier surface |
-| `BREACHED` | Measured **above** a budget | Phase-1 still exit 0; Actions `::warning::`; do not treat green as vanity-surface healthy |
+| `HEADROOM` | **Both** axes below budget | Room on orphan **and** surface axes before warn |
+| `AT_FLOOR` | At least one axis equals its budget (none breached) | That axis has **no shrink room**; do not infer both-axis headroom from a partial drop |
+| `BREACHED` | At least one axis **above** budget | Phase-1 still exit 0; Actions `::warning::`; do not treat green as vanity-surface healthy |
 
 Receipt `claimBoundary` is always `WARN_PATH_ONLY` — never `PRODUCTION_READY`, never `FLEET_VERIFIED`, never phase-2 authorization.
 

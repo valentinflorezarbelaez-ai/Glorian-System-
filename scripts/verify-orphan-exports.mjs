@@ -152,31 +152,51 @@ export function loadOrphanExportBudget(budgetPath = DEFAULT_BUDGET_PATH) {
 }
 
 /**
- * Resolves live warn-path ratchet status from measured counts vs committed budget.
- * AT_FLOOR means measured == budget on both axes (no shrink room without consumer/export work).
- * Green phase-1 exit ≠ vanity-surface healthy and ≠ authorization for phase-2 fail-closed.
- *
- * @param {{ orphanPublicExports: number, exportSurfaceSize: number, warnOrphanExportsAbove: number, warnExportSurfaceAbove: number, warned: boolean }} input
+ * Resolves one measured axis vs its committed warn budget.
+ * @param {number} measured
+ * @param {number} budget
  * @returns {"BREACHED"|"AT_FLOOR"|"HEADROOM"}
  */
-export function resolveOrphanRatchetStatus(input) {
-  if (input.warned) return "BREACHED";
-  const orphansAtFloor = input.orphanPublicExports === input.warnOrphanExportsAbove;
-  const surfaceAtFloor = input.exportSurfaceSize === input.warnExportSurfaceAbove;
-  if (orphansAtFloor && surfaceAtFloor) return "AT_FLOOR";
+export function resolveOrphanAxisStatus(measured, budget) {
+  if (measured > budget) return "BREACHED";
+  if (measured === budget) return "AT_FLOOR";
   return "HEADROOM";
+}
+
+/**
+ * Resolves live warn-path ratchet status from measured counts vs committed budget.
+ * Per-axis honesty: composite HEADROOM only when BOTH axes are below budget.
+ * If either axis is still at budget (e.g. orphans dropped but surface stays at ceiling),
+ * composite is AT_FLOOR so receipts/CLI never claim surface growth room that does not exist.
+ * Green phase-1 exit ≠ vanity-surface healthy and ≠ authorization for phase-2 fail-closed.
+ *
+ * @param {{ orphanPublicExports: number, exportSurfaceSize: number, warnOrphanExportsAbove: number, warnExportSurfaceAbove: number, warned?: boolean }} input
+ * @returns {{ ratchetStatus: "BREACHED"|"AT_FLOOR"|"HEADROOM", orphanAxis: "BREACHED"|"AT_FLOOR"|"HEADROOM", surfaceAxis: "BREACHED"|"AT_FLOOR"|"HEADROOM" }}
+ */
+export function resolveOrphanRatchetStatus(input) {
+  const orphanAxis = resolveOrphanAxisStatus(input.orphanPublicExports, input.warnOrphanExportsAbove);
+  const surfaceAxis = resolveOrphanAxisStatus(input.exportSurfaceSize, input.warnExportSurfaceAbove);
+  if (input.warned === true || orphanAxis === "BREACHED" || surfaceAxis === "BREACHED") {
+    return { ratchetStatus: "BREACHED", orphanAxis, surfaceAxis };
+  }
+  // Most-constrained composite: any axis at floor blocks a false HEADROOM claim.
+  if (orphanAxis === "AT_FLOOR" || surfaceAxis === "AT_FLOOR") {
+    return { ratchetStatus: "AT_FLOOR", orphanAxis, surfaceAxis };
+  }
+  return { ratchetStatus: "HEADROOM", orphanAxis, surfaceAxis };
 }
 
 /**
  * Emits GitHub Actions workflow commands for warn-path honesty (no-op locally unless GITHUB_ACTIONS).
  * Always prints a plain-text honesty line so weekly logs stay auditable outside Actions.
  *
- * @param {{ ratchetStatus: string, warned: boolean, orphanPublicExports: number, exportSurfaceSize: number, warnOrphanExportsAbove: number, warnExportSurfaceAbove: number }} receipt
+ * @param {{ ratchetStatus: string, orphanAxis?: string, surfaceAxis?: string, warned: boolean, orphanPublicExports: number, exportSurfaceSize: number, warnOrphanExportsAbove: number, warnExportSurfaceAbove: number }} receipt
  */
 export function emitOrphanWarnPathAnnotations(receipt) {
   const counts = `orphans=${receipt.orphanPublicExports}/${receipt.warnOrphanExportsAbove} surface=${receipt.exportSurfaceSize}/${receipt.warnExportSurfaceAbove}`;
+  const axes = `orphanAxis=${receipt.orphanAxis || "?"} surfaceAxis=${receipt.surfaceAxis || "?"}`;
   if (receipt.ratchetStatus === "BREACHED") {
-    const msg = `L0 orphan export warn-path BREACHED (${counts}). Phase-1 stays exit 0; do not treat green as vanity-surface healthy.`;
+    const msg = `L0 orphan export warn-path BREACHED (${counts}; ${axes}). Phase-1 stays exit 0; do not treat green as vanity-surface healthy.`;
     console.warn(` WARN-PATH — ${msg}`);
     if (process.env.GITHUB_ACTIONS === "true") {
       console.log(`::warning title=L0 orphan export warn-path::${msg}`);
@@ -184,14 +204,20 @@ export function emitOrphanWarnPathAnnotations(receipt) {
     return;
   }
   if (receipt.ratchetStatus === "AT_FLOOR") {
-    const msg = `L0 orphan export warn-path AT_FLOOR (${counts}). Budget cannot shrink until consumers land or exports are deleted; phase-2 --fail-on-orphans stays HITL-deferred.`;
+    const mixed =
+      receipt.orphanAxis &&
+      receipt.surfaceAxis &&
+      receipt.orphanAxis !== receipt.surfaceAxis
+        ? " mixed-axis floor (composite AT_FLOOR; do not infer both-axis headroom)"
+        : "";
+    const msg = `L0 orphan export warn-path AT_FLOOR (${counts}; ${axes}).${mixed} Budget cannot shrink on an at-floor axis until consumers land or exports are deleted; phase-2 --fail-on-orphans stays HITL-deferred.`;
     console.log(` FLOOR — ${msg}`);
     if (process.env.GITHUB_ACTIONS === "true") {
       console.log(`::notice title=L0 orphan export AT_FLOOR::${msg}`);
     }
     return;
   }
-  const msg = `L0 orphan export warn-path HEADROOM (${counts}).`;
+  const msg = `L0 orphan export warn-path HEADROOM (${counts}; ${axes}). Both axes below budget.`;
   console.log(` HEADROOM — ${msg}`);
   if (process.env.GITHUB_ACTIONS === "true") {
     console.log(`::notice title=L0 orphan export HEADROOM::${msg}`);
@@ -217,7 +243,7 @@ export function verifyOrphanExports(options = {}) {
   const orphanBreach = inventory.orphanPublicExports > budget.warnOrphanExportsAbove;
   const surfaceBreach = inventory.exportSurfaceSize > budget.warnExportSurfaceAbove;
   const warned = orphanBreach || surfaceBreach;
-  const ratchetStatus = resolveOrphanRatchetStatus({
+  const ratchet = resolveOrphanRatchetStatus({
     orphanPublicExports: inventory.orphanPublicExports,
     exportSurfaceSize: inventory.exportSurfaceSize,
     warnOrphanExportsAbove: budget.warnOrphanExportsAbove,
@@ -242,7 +268,9 @@ export function verifyOrphanExports(options = {}) {
     measuredOrphanExportsAtTip: inventory.orphanPublicExports,
     measuredExportSurfaceAtTip: inventory.exportSurfaceSize,
     budgetRatchetStatus: typeof budget.ratchetStatus === "string" ? budget.ratchetStatus : null,
-    ratchetStatus,
+    ratchetStatus: ratchet.ratchetStatus,
+    orphanAxis: ratchet.orphanAxis,
+    surfaceAxis: ratchet.surfaceAxis,
     orphanBreach,
     surfaceBreach,
     warned,
@@ -305,6 +333,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(__filename
   console.log(` Consumed public exports    : ${receipt.consumedPublicExports}`);
   console.log(` Warned                     : ${receipt.warned}`);
   console.log(` Ratchet status             : ${receipt.ratchetStatus}`);
+  console.log(` Orphan axis                : ${receipt.orphanAxis}`);
+  console.log(` Surface axis               : ${receipt.surfaceAxis}`);
   console.log(` Claim boundary             : ${receipt.claimBoundary}`);
   console.log(` Epistemic state            : ${receipt.epistemicState}`);
   console.log(` Receipt                    : ${DEFAULT_RECEIPT_PATH}${noWrite ? " (not written)" : ""}`);
@@ -318,9 +348,15 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(__filename
     );
     console.warn(" Phase-2 will fail-closed via --fail-on-orphans (not wired to verify:strict yet).");
   } else if (receipt.ratchetStatus === "AT_FLOOR") {
-    console.log(" OK — within baselines AND at floor (AT_FLOOR). Green ≠ shrink room; no fail-closed without HITL.");
+    if (receipt.orphanAxis !== receipt.surfaceAxis) {
+      console.log(
+        ` OK — within baselines; composite AT_FLOOR (orphanAxis=${receipt.orphanAxis}, surfaceAxis=${receipt.surfaceAxis}). Never claim both-axis HEADROOM while any axis is at floor.`,
+      );
+    } else {
+      console.log(" OK — within baselines AND both axes at floor (AT_FLOOR). Green ≠ shrink room; no fail-closed without HITL.");
+    }
   } else {
-    console.log(" OK — within committed warn baselines (HEADROOM below budget).");
+    console.log(" OK — within committed warn baselines (HEADROOM on both axes).");
   }
 
   if (listOrphans) {

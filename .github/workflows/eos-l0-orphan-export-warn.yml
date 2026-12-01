@@ -65,6 +65,8 @@ jobs:
               kind: sealed.kind,
               warned: sealed.warned,
               ratchetStatus: sealed.ratchetStatus,
+              orphanAxis: sealed.orphanAxis,
+              surfaceAxis: sealed.surfaceAxis,
               claimBoundary: sealed.claimBoundary,
               orphanPublicExports: sealed.orphanPublicExports,
               exportSurfaceSize: sealed.exportSurfaceSize,
@@ -87,6 +89,8 @@ jobs:
             console.log(" L0 ORPHAN WARN-PATH HONESTY (phase-1)");
             console.log("======================================================================");
             console.log(` ratchetStatus   : ${r.ratchetStatus || "UNKNOWN"}`);
+            console.log(` orphanAxis      : ${r.orphanAxis || "UNKNOWN"}`);
+            console.log(` surfaceAxis     : ${r.surfaceAxis || "UNKNOWN"}`);
             console.log(` claimBoundary   : ${r.claimBoundary || "WARN_PATH_ONLY"}`);
             console.log(` warned          : ${r.warned}`);
             console.log(` orphans/surface : ${r.orphanPublicExports}/${r.exportSurfaceSize}`);
@@ -94,8 +98,9 @@ jobs:
             console.log(` epistemicState  : ${r.epistemicState}`);
             console.log("----------------------------------------------------------------------");
             console.log(" Green job ≠ PRODUCTION_READY / ≠ FLEET_VERIFIED / ≠ phase-2 fail-closed.");
+            console.log(" HEADROOM requires BOTH axes below budget; mixed floor stays AT_FLOOR.");
             if (r.ratchetStatus === "AT_FLOOR") {
-              console.log(" AT_FLOOR: no budget shrink without consumers or export deletion (HITL).");
+              console.log(" AT_FLOOR: no shrink on an at-floor axis without consumers or export deletion (HITL).");
             }
           '
 
