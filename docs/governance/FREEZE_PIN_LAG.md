@@ -26,6 +26,8 @@ Shallow Actions checkouts must never be labeled `ORPHANED_PIN` merely because th
 npm run tip-refresh:check-pin
 # → JSON receipt on stdout; exit 0 iff decision=NO_OP
 # → Actions ::notice:: / ::warning:: on stderr only (never mixed into stdout)
+# → Remediation is decision-specific: deepen fetch for SHALLOW_HISTORY;
+#   investigate for UNRESOLVED_PIN; tip-refresh+seal only for RESEAL_REQUIRED / ORPHANED_PIN
 ```
 
 Receipt fields (stdout JSON — must remain `JSON.parse`-clean):

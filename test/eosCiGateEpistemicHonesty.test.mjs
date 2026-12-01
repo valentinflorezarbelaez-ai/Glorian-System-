@@ -154,4 +154,19 @@ test("GS-49 / BDD-002: Freeze Pin lag ritual doc + package script exist", () => 
     /console\.log\(\s*`::(?:notice|warning)::/,
     "Actions annotations must not use console.log (stdout)",
   );
+  // Per-decision remediation: never urge tip-refresh/seal for shallow/unresolved.
+  assert.match(tipSrc, /freezePinActionsRemediation|SHALLOW_HISTORY[\s\S]*deepen fetch/i);
+  assert.match(tipSrc, /UNRESOLVED_PIN[\s\S]*investigate/i);
+  const shallowCase = tipSrc.slice(tipSrc.indexOf('case "SHALLOW_HISTORY"'));
+  assert.doesNotMatch(
+    shallowCase.slice(0, 280),
+    /tip-refresh:seal/,
+    "SHALLOW_HISTORY remediation must not urge tip-refresh:seal",
+  );
+  const unresolvedCase = tipSrc.slice(tipSrc.indexOf('case "UNRESOLVED_PIN"'));
+  assert.doesNotMatch(
+    unresolvedCase.slice(0, 280),
+    /tip-refresh:seal/,
+    "UNRESOLVED_PIN remediation must not urge tip-refresh:seal",
+  );
 });

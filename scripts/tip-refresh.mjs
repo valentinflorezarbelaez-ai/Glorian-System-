@@ -178,19 +178,33 @@ function isShallowGitRepository() {
   }
 }
 
+function freezePinActionsRemediation(decision, { lag, isAncestor } = {}) {
+  switch (decision) {
+    case "NO_OP":
+      return `Freeze Pin clean — ancestor lag=${lag}≤${FREEZE_PIN_MAX_LAG}; tip-refresh NO-OP (claimBoundary=PIN_HYGIENE_ONLY)`;
+    case "RESEAL_REQUIRED":
+      return `Freeze Pin RESEAL_REQUIRED — lag=${lag ?? "n/a"}>${FREEZE_PIN_MAX_LAG}; run tip-refresh + tip-refresh:seal (not an empty PR when lag≤${FREEZE_PIN_MAX_LAG})`;
+    case "ORPHANED_PIN":
+      return `Freeze Pin ORPHANED_PIN — pin resolves but is not an ancestor of HEAD; run tip-refresh + tip-refresh:seal`;
+    case "SHALLOW_HISTORY":
+      return `Freeze Pin SHALLOW_HISTORY — deepen fetch (e.g. fetch-depth: 0 / unshallow); do NOT tip-refresh or open an empty seal PR`;
+    case "UNRESOLVED_PIN":
+      return `Freeze Pin UNRESOLVED_PIN — pin object missing on a non-shallow clone; investigate pin SHA / catalog bind; do NOT tip-refresh until resolved`;
+    default:
+      return `Freeze Pin ${decision} — lag=${lag ?? "n/a"} isAncestor=${isAncestor ?? false}; see docs/governance/FREEZE_PIN_LAG.md (do not open empty tip-refresh when NO_OP)`;
+  }
+}
+
 function emitFreezePinReport(report) {
   // stdout = machine receipt only (must remain JSON.parse-clean).
   console.log(JSON.stringify(report, null, 2));
   if (process.env.GITHUB_ACTIONS === "true") {
     const { decision, lag, isAncestor } = report;
+    const text = freezePinActionsRemediation(decision, { lag, isAncestor });
     if (decision === "NO_OP") {
-      console.error(
-        `::notice::Freeze Pin clean — ancestor lag=${lag}≤${FREEZE_PIN_MAX_LAG}; tip-refresh NO-OP (claimBoundary=PIN_HYGIENE_ONLY)`,
-      );
+      console.error(`::notice::${text}`);
     } else {
-      console.error(
-        `::warning::Freeze Pin ${decision} — lag=${lag ?? "n/a"} isAncestor=${isAncestor ?? false}; run tip-refresh + tip-refresh:seal (not empty PR when NO_OP)`,
-      );
+      console.error(`::warning::${text}`);
     }
   }
 }
