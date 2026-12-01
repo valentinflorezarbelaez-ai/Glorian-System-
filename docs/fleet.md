@@ -29,4 +29,4 @@ npm run fleet:scorecards
 | `CONTROL_PLANE_ONLY` | **Sealed cloud default** when any `EOS_FLEET_*_PATH` is unset. Receipts set `fleetLiveAudit: false`. Registry LEVEL_3 ≠ live Soundcheck. |
 | `FLEET_VERIFIED`     | All fleet path envs set, siblings mounted, and `fleet:audit` green. Only then advertise live dogfood success.           |
 
-The System entity for the mesh is `eos-sovereign-mesh`. Fleet Component stubs live in [backstage/fleet-components.yaml](backstage/fleet-components.yaml) until sibling repos land their own `catalog-info.yaml` (Law IV / HITL). Default Soundcheck posture remains `CONTROL_PLANE_ONLY`. Ownership: [ownership.md](ownership.md).
+The System entity for the mesh is `eos-sovereign-mesh`. Fleet Component stubs in [backstage/fleet-components.yaml](backstage/fleet-components.yaml) are the **control-plane discovery SoT**. Sibling `catalog-info.yaml` writes (**BS-PR-5**) are **CANCELED** — do not open Aberamentho / ATP-STRENGTH / Biblioteca-gnostica (or other fleet) remotes without owner re-authorization (Law IV). Default Soundcheck posture remains `CONTROL_PLANE_ONLY`. Ownership: [ownership.md](ownership.md).

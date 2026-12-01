@@ -98,12 +98,12 @@ When a live host is provisioned: install `@backstage/*` **only** under `apps/bac
 4. **Ritual doc:** [`docs/governance/L0_ORPHAN_EXPORT_WARN.md`](../governance/L0_ORPHAN_EXPORT_WARN.md).
 5. **Still deferred (phase-2):** `--fail-on-orphans` vanity ceilings on PR / `verify:strict` (module moratorium remains Stage 3.03).
 
-## Explicit non-goals (still deferred)
+## Explicit non-goals (still deferred / canceled)
 
-- Full Backstage create-app / yarn workspaces / `@backstage/*` in root `package.json`
-- Nine sibling `catalog-info.yaml` PRs (Law IV external writes — HITL per sibling)
+- Full Backstage create-app / yarn workspaces / `@backstage/*` in root `package.json` (Track B / Level 2+)
+- **BS-PR-5** sibling `catalog-info.yaml` batch — **CANCELED** (owner: control plane only; fleet stubs remain discovery SoT)
 - Soundcheck UI plugin runtime (portal runtime still `OPTIONAL_HOST_TBD`)
-- Export-surface vanity ceilings fail-closed on every PR (PR-J phase 2)
+- Export-surface vanity ceilings fail-closed on every PR (PR-J phase 2 — HITL)
 - TLC evidence or unrelated OpenSpec / GDD / MCP Tier-0 remediations
 
 ## Plan pointer

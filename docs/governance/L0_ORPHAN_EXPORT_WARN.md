@@ -47,7 +47,8 @@ Workflow: [`.github/workflows/eos-l0-orphan-export-warn.yml`](../../.github/work
 
 ## Explicit non-goals
 
-- Fail-closed vanity ceilings on every PR
+- Fail-closed vanity ceilings on every PR (phase-2 needs HITL — do not enable `--fail-on-orphans` in workflows without asking)
 - Changing Stage 3.03 module consumer moratorium
-- BS-PR-5 / sibling remotes (Law IV)
+- BS-PR-5 / sibling remotes — **CANCELED** (control plane only; Law IV)
+- Inventing a lower vanity ceiling while live orphan count equals the committed budget (shrink only when measured count drops via consumers or export deletion)
 - Adding runtime npm dependencies (`dependencies: {}`)

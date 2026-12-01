@@ -69,6 +69,10 @@ test("PR-J phase-1: budget + ritual + npm script are published", () => {
   assert.equal(typeof budget.warnExportSurfaceAbove, "number");
   assert.ok(budget.warnOrphanExportsAbove >= 0);
   assert.ok(budget.warnExportSurfaceAbove >= 0);
+  // Warn-path ratchet floor honesty: sealed measured counts must match thresholds at tip.
+  assert.equal(budget.measuredOrphanExportsAtTip, budget.warnOrphanExportsAbove);
+  assert.equal(budget.measuredExportSurfaceAtTip, budget.warnExportSurfaceAbove);
+  assert.equal(budget.ratchetStatus, "AT_FLOOR");
 
   const ritual = fs.readFileSync(ritualPath, "utf8");
   assert.match(ritual, /exports:orphan-warn/);
