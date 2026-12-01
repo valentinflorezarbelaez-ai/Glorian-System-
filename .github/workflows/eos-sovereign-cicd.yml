@@ -271,7 +271,8 @@ jobs:
         run: |
           VERSION=$(node -p "require('./package.json').version")
           echo "======================================================================"
-          echo " ALL GATES PASSED — EOS v${VERSION} is PRODUCTION_READY"
+          echo " ALL GATES PASSED — EOS v${VERSION} is PRODUCTION_READY_WITHIN_TESTED_SCOPE"
+          echo " Scope: control-plane CI matrix (not fleet-wide PRODUCTION_READY / not FLEET_VERIFIED)"
           echo " TypeCheck ✔ | PBT ✔ | SecDevOps Matrix ✔ | Mutation ✔ | Ops Seal ✔"
           echo "======================================================================"
 

@@ -48,9 +48,14 @@ npm run verify:deep
 - Receipt JSON files are **run artifacts**, not tip-sealed claims of `PRODUCTION_READY`. Epistemic label: `NIGHTLY_FAIL_CLOSED`.
 - Ratchet floors may only rise / quarantine may only shrink via the manual `update-ratchets` dispatch path.
 
+## TLC download reliability (nightly ↔ sovereign)
+
+The Leslie Lamport `tla2tools.jar` fetch on the nightly TLC job uses the **same** bounded retry/backoff contract as `.github/workflows/eos-sovereign-cicd.yml` (curl `--retry` + outer attempt loop + non-empty JAR check). Do **not** regress to a single bare `curl` — GitHub release CDN transients otherwise flake the formal gate without signal.
+
 ## Related
 
 - Specs: SPEC-131 (flaky), SPEC-143 (mutation), SPEC-177 (nightly wiring)
 - Budgets: `docs/quality/mutation-budget.json`, `docs/quality/flaky-budget.json`
 - Runbook symptoms: `docs/runbooks/eos-operational-runbook.md` (§ mutation / flaky)
 - Canonical merge gate (mutation SKIP): `npm run verify:strict`
+- CI summary honesty: sovereign integration summary claims at most `PRODUCTION_READY_WITHIN_TESTED_SCOPE` (control plane), never fleet-wide `PRODUCTION_READY`

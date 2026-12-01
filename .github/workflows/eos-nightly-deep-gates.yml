@@ -268,11 +268,27 @@ jobs:
 
       - name: Cache or download tla2tools.jar
         run: |
+          set -euo pipefail
           mkdir -p tools
-          if [ ! -f tools/tla2tools.jar ]; then
-            echo "Downloading Leslie Lamport TLC tla2tools.jar..."
-            curl -fsSL -o tools/tla2tools.jar https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar
+          url="https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar"
+          if [ -f tools/tla2tools.jar ] && [ -s tools/tla2tools.jar ]; then
+            echo "tla2tools.jar already present"
+            exit 0
           fi
+          echo "Downloading Leslie Lamport TLC tla2tools.jar..."
+          # Align with eos-sovereign-cicd: GitHub release CDN can return transient non-2xx.
+          for attempt in 1 2 3 4 5; do
+            rm -f tools/tla2tools.jar
+            if curl -fsSL --retry 3 --retry-all-errors --retry-delay 2 -o tools/tla2tools.jar "$url" \
+              && [ -s tools/tla2tools.jar ]; then
+              echo "Downloaded tla2tools.jar on attempt ${attempt}"
+              exit 0
+            fi
+            echo "Download attempt ${attempt} failed; backing off..."
+            sleep $((attempt * 3))
+          done
+          echo "::error::Failed to download tla2tools.jar after retries"
+          exit 1
 
       - name: Run TLC formal verification and negative calibration
         run: |
