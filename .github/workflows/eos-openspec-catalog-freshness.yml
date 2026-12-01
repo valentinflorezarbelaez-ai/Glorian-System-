@@ -1,0 +1,96 @@
+name: EOS OpenSpec Catalog Freshness (GS-52)
+
+# Post-merge OpenSpec catalog freshness on main (P1-1 CLI → Actions).
+# Grounded in docs/governance/OPENSPEC_CATALOG_FRESHNESS.md · claimBoundary: CATALOG_FRESHNESS_ONLY.
+# Runs only on main (+ manual dispatch). NOT on pull_request — PR tips may intentionally
+# mutate openspec/ before tip-seal; main is the sealed SoT surface.
+# Green job ≠ PRODUCTION_READY / ≠ FLEET_VERIFIED / ≠ empty tip-refresh.
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  openspec-catalog-freshness:
+    name: OpenSpec catalog freshness (check-catalog)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+
+      - name: Run catalog:freshness (exit 0 iff ok)
+        id: check_catalog
+        run: |
+          set -o pipefail
+          # Capture exit code: bash -e + pipefail would otherwise abort before
+          # replaying ::warning:: / ::notice:: on catalog FAIL.
+          set +e
+          # Invoke node directly — `npm run` banners would corrupt JSON.parse of the tee file.
+          node scripts/tip-refresh.mjs --check-catalog 2>catalog-freshness.stderr.txt | tee catalog-freshness.json
+          status=${PIPESTATUS[0]}
+          set -e
+          if [ -s catalog-freshness.stderr.txt ]; then
+            cat catalog-freshness.stderr.txt >&2
+          fi
+          exit "${status}"
+
+      - name: Print catalog freshness honesty summary
+        if: always()
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const path = "catalog-freshness.json";
+            if (!fs.existsSync(path)) {
+              console.log("No catalog-freshness.json — step may have failed before JSON write.");
+              process.exit(0);
+            }
+            const raw = fs.readFileSync(path, "utf8").trim();
+            let r;
+            try {
+              r = JSON.parse(raw);
+            } catch (err) {
+              console.log("catalog-freshness.json was not parseable JSON:", err.message);
+              process.exit(0);
+            }
+            console.log("======================================================================");
+            console.log(" OPENSPEC CATALOG FRESHNESS (GS-52 / Actions)");
+            console.log("======================================================================");
+            console.log(` ok              : ${r.ok}`);
+            console.log(` totalSpecs      : ${r.totalSpecs ?? "n/a"}`);
+            console.log(` unknown/proposed: ${r.unknown ?? "n/a"} / ${r.proposed ?? "n/a"}`);
+            console.log(` tipPinned       : ${r.tipPinned}`);
+            console.log(` freezePinBound : ${r.freezePinBoundSha || "n/a"}`);
+            console.log(` claimBoundary   : ${r.claimBoundary || "CATALOG_FRESHNESS_ONLY"}`);
+            console.log(` epistemicState  : ${r.epistemicState || "UNKNOWN"}`);
+            if (r.error) console.log(` error           : ${r.error}`);
+            console.log("----------------------------------------------------------------------");
+            console.log(" Green job ≠ PRODUCTION_READY / ≠ FLEET_VERIFIED.");
+            console.log(" Catalog ok ≠ authorization to open an empty tip-refresh PR.");
+          '
+
+      - name: Upload catalog-freshness artifact
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: OPENSPEC_CATALOG_FRESHNESS
+          path: |
+            catalog-freshness.json
+            catalog-freshness.stderr.txt
+          if-no-files-found: warn
+          retention-days: 30

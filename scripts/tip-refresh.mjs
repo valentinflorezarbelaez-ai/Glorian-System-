@@ -50,8 +50,24 @@ async function runCatalogFreshnessCheck() {
   const { EosTacticalCommandEngine, parseFreezeGatePosture } = await import("../src/core/eosTacticalCommandEngine.ts");
   const indexPath = path.join(root, "docs/specs/openspec-catalog-index.json");
   const freezePath = path.join(root, "docs/releases/EOS_FREEZE_GATE_STATUS.md");
+  const emitCatalogReport = (report) => {
+    console.log(JSON.stringify(report, null, 2));
+    if (process.env.GITHUB_ACTIONS === "true") {
+      const text = report.ok
+        ? `OpenSpec catalog fresh — unknown=${report.unknown} proposed=${report.proposed} (claimBoundary=CATALOG_FRESHNESS_ONLY)`
+        : `OpenSpec catalog FAIL — ${report.error || "see receipt"} (claimBoundary=CATALOG_FRESHNESS_ONLY)`;
+      console.error(report.ok ? `::notice::${text}` : `::warning::${text}`);
+    }
+  };
   const fail = (message) => {
-    console.error(`catalog-freshness FAIL: ${message}`);
+    emitCatalogReport({
+      ok: false,
+      error: message,
+      claimBoundary: "CATALOG_FRESHNESS_ONLY",
+      epistemicState: "CATALOG_HYGIENE_ACTION_REQUIRED",
+      claimsDenied: ["PRODUCTION_READY", "FLEET_VERIFIED", "empty tip-refresh PR when catalog ok"],
+      policy: "sha-parity+unknown0-on-pin+freeze-pin-bind+proposed-owner-due",
+    });
     process.exit(1);
   };
 
@@ -122,24 +138,21 @@ async function runCatalogFreshnessCheck() {
     if (!/\*\*ProposedCloseBy\*\*\s*:/i.test(body)) fail(`${spec.id} is PROPOSED without **ProposedCloseBy**`);
   }
 
-  console.log(
-    JSON.stringify(
-      {
-        ok: true,
-        totalSpecs: liveSpecs.length,
-        catalogSha256: liveSha,
-        unknown: unknown.length,
-        proposed: proposed.length,
-        timestampIso: committed.timestampIso,
-        freezePinBoundSha: committed.freezePinBoundSha ?? null,
-        tipPinned,
-        tipOpenUnknownThreshold: tipPinned ? 0 : "advisory-unlimited",
-        policy: "sha-parity+unknown0-on-pin+freeze-pin-bind+proposed-owner-due",
-      },
-      null,
-      2,
-    ),
-  );
+  emitCatalogReport({
+    ok: true,
+    totalSpecs: liveSpecs.length,
+    catalogSha256: liveSha,
+    unknown: unknown.length,
+    proposed: proposed.length,
+    timestampIso: committed.timestampIso,
+    freezePinBoundSha: committed.freezePinBoundSha ?? null,
+    tipPinned,
+    tipOpenUnknownThreshold: tipPinned ? 0 : "advisory-unlimited",
+    claimBoundary: "CATALOG_FRESHNESS_ONLY",
+    epistemicState: "CATALOG_FRESH_WITHIN_BUDGET",
+    claimsDenied: ["PRODUCTION_READY", "FLEET_VERIFIED", "empty tip-refresh PR when catalog ok"],
+    policy: "sha-parity+unknown0-on-pin+freeze-pin-bind+proposed-owner-due",
+  });
 }
 
 if (checkCatalog) {

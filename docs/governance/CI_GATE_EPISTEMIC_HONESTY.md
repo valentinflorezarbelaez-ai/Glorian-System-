@@ -28,6 +28,10 @@ Weekly L0 orphan export warn (`exports:orphan-warn`) seals `ratchetStatus` (`HEA
 
 `npm run tip-refresh:check-pin` emits `decision` (`NO_OP` \| `RESEAL_REQUIRED` \| `ORPHANED_PIN` \| `SHALLOW_HISTORY` \| `UNRESOLVED_PIN`) with `claimBoundary: PIN_HYGIENE_ONLY`. Ancestor + lag ≤2 → **NO-OP** (stand down; no empty tip-refresh PR). Actions job [`.github/workflows/eos-freeze-pin-lag-check.yml`](../../.github/workflows/eos-freeze-pin-lag-check.yml) runs that CLI on **`main` pushes** (full history) — not on pull requests. See [`FREEZE_PIN_LAG.md`](./FREEZE_PIN_LAG.md).
 
+## OpenSpec catalog freshness honesty
+
+`npm run catalog:freshness` emits a JSON receipt with `claimBoundary: CATALOG_FRESHNESS_ONLY`. Tip-sealed requires UNKNOWN=0 + SHA parity + `freezePinBoundSha` bind. Actions job [`.github/workflows/eos-openspec-catalog-freshness.yml`](../../.github/workflows/eos-openspec-catalog-freshness.yml) runs that CLI on **`main` pushes** — not on pull requests. See [`OPENSPEC_CATALOG_FRESHNESS.md`](./OPENSPEC_CATALOG_FRESHNESS.md).
+
 ## Explicit non-goals
 
 - Inflating registry `LEVEL_3_PRODUCTION_AUTHORIZED` into live Soundcheck success
