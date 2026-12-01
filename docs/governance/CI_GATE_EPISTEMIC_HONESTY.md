@@ -24,8 +24,13 @@ A green control-plane CI matrix is **`PRODUCTION_READY_WITHIN_TESTED_SCOPE`** fo
 
 Weekly L0 orphan export warn (`exports:orphan-warn`) seals `ratchetStatus` (`HEADROOM` \| `AT_FLOOR` \| `BREACHED`) with `claimBoundary: WARN_PATH_ONLY`. Job green ≠ vanity-surface healthy and ≠ phase-2 fail-closed — see [`L0_ORPHAN_EXPORT_WARN.md`](./L0_ORPHAN_EXPORT_WARN.md).
 
+## Freeze Pin lag honesty
+
+`npm run tip-refresh:check-pin` emits `decision` (`NO_OP` \| `RESEAL_REQUIRED` \| `ORPHANED_PIN`) with `claimBoundary: PIN_HYGIENE_ONLY`. Ancestor + lag ≤2 → **NO-OP** (stand down; no empty tip-refresh PR). See [`FREEZE_PIN_LAG.md`](./FREEZE_PIN_LAG.md).
+
 ## Explicit non-goals
 
 - Inflating registry `LEVEL_3_PRODUCTION_AUTHORIZED` into live Soundcheck success
 - Wiring WS-5 `--fail-on-orphans` into Stage 3 without HITL
 - Sibling remotes / Backstage create-app
+- Empty tip-refresh PRs when Freeze Pin lag ≤2
