@@ -44,4 +44,6 @@ test("GS-45 / BDD-002: CI gate honesty ritual doc is published", () => {
   assert.match(body, /FLEET_VERIFIED/);
   assert.match(body, /eos-sovereign-cicd\.yml/);
   assert.match(body, /tla2tools|retry/i);
+  assert.match(body, /AT_FLOOR|L0_ORPHAN_EXPORT_WARN/);
+  assert.match(body, /WARN_PATH_ONLY|warn-path/i);
 });

@@ -13,8 +13,11 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   buildOrphanExportInventory,
+  emitOrphanWarnPathAnnotations,
   extractImportSpecifiers,
   loadOrphanExportBudget,
+  resolveOrphanAxisStatus,
+  resolveOrphanRatchetStatus,
   verifyOrphanExports,
 } from "../scripts/verify-orphan-exports.mjs";
 
@@ -39,6 +42,10 @@ test("PR-J phase-1: orphan export warn workflow is scheduled weekly and warn-onl
   );
   assert.match(source, /name:\s*L0_ORPHAN_EXPORT_WARN/, "must upload L0_ORPHAN_EXPORT_WARN artifact");
   assert.match(source, /L0_ORPHAN_EXPORT_WARN\.json/, "must seal warn receipt JSON");
+  assert.match(source, /Print warn-path honesty summary/, "must print warn-path honesty summary");
+  assert.match(source, /ratchetStatus/, "must seal/print ratchetStatus");
+  assert.match(source, /AT_FLOOR/, "must document AT_FLOOR honesty in workflow");
+  assert.match(source, /not PRODUCTION_READY|≠ PRODUCTION_READY|Green job ≠ PRODUCTION_READY/i);
 });
 
 test("PR-J phase-1: PR / verify:strict paths must not force orphan-export fail-closed", () => {
@@ -79,11 +86,137 @@ test("PR-J phase-1: budget + ritual + npm script are published", () => {
   assert.match(ritual, /warn-only/i);
   assert.match(ritual, /verify:strict/);
   assert.match(ritual, /SPEC-270/);
+  assert.match(ritual, /AT_FLOOR/);
+  assert.match(ritual, /WARN_PATH_ONLY|claimBoundary/);
+  assert.match(ritual, /HEADROOM/);
+  assert.match(ritual, /BREACHED/);
 
   const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
   assert.ok(String(pkg.scripts["exports:orphan-warn"] || "").includes("verify-orphan-exports.mjs"));
   assert.equal(pkg.dependencies && Object.keys(pkg.dependencies).length, undefined);
   assert.deepEqual(pkg.dependencies ?? {}, {});
+});
+
+test("GS-47 / BDD-001: resolveOrphanRatchetStatus distinguishes HEADROOM / AT_FLOOR / BREACHED", () => {
+  assert.deepEqual(
+    resolveOrphanRatchetStatus({
+      orphanPublicExports: 90,
+      exportSurfaceSize: 90,
+      warnOrphanExportsAbove: 96,
+      warnExportSurfaceAbove: 96,
+      warned: false,
+    }),
+    { ratchetStatus: "HEADROOM", orphanAxis: "HEADROOM", surfaceAxis: "HEADROOM" },
+  );
+  assert.deepEqual(
+    resolveOrphanRatchetStatus({
+      orphanPublicExports: 96,
+      exportSurfaceSize: 96,
+      warnOrphanExportsAbove: 96,
+      warnExportSurfaceAbove: 96,
+      warned: false,
+    }),
+    { ratchetStatus: "AT_FLOOR", orphanAxis: "AT_FLOOR", surfaceAxis: "AT_FLOOR" },
+  );
+  assert.deepEqual(
+    resolveOrphanRatchetStatus({
+      orphanPublicExports: 97,
+      exportSurfaceSize: 96,
+      warnOrphanExportsAbove: 96,
+      warnExportSurfaceAbove: 96,
+      warned: true,
+    }),
+    { ratchetStatus: "BREACHED", orphanAxis: "BREACHED", surfaceAxis: "AT_FLOOR" },
+  );
+});
+
+test("GS-47 / BDD-001b: mixed axes stay composite AT_FLOOR (never false HEADROOM)", () => {
+  // Consumers land → orphan count drops; surface size still at budget ceiling.
+  const mixed = resolveOrphanRatchetStatus({
+    orphanPublicExports: 90,
+    exportSurfaceSize: 96,
+    warnOrphanExportsAbove: 96,
+    warnExportSurfaceAbove: 96,
+    warned: false,
+  });
+  assert.equal(mixed.orphanAxis, "HEADROOM");
+  assert.equal(mixed.surfaceAxis, "AT_FLOOR");
+  assert.equal(mixed.ratchetStatus, "AT_FLOOR");
+  assert.notEqual(mixed.ratchetStatus, "HEADROOM");
+
+  // Mirror: surface shrinks via export deletion; orphans still at floor.
+  const mirror = resolveOrphanRatchetStatus({
+    orphanPublicExports: 96,
+    exportSurfaceSize: 90,
+    warnOrphanExportsAbove: 96,
+    warnExportSurfaceAbove: 96,
+    warned: false,
+  });
+  assert.equal(mirror.orphanAxis, "AT_FLOOR");
+  assert.equal(mirror.surfaceAxis, "HEADROOM");
+  assert.equal(mirror.ratchetStatus, "AT_FLOOR");
+
+  assert.equal(resolveOrphanAxisStatus(96, 96), "AT_FLOOR");
+  assert.equal(resolveOrphanAxisStatus(90, 96), "HEADROOM");
+  assert.equal(resolveOrphanAxisStatus(97, 96), "BREACHED");
+});
+
+test("GS-47 / BDD-002: tip receipt seals AT_FLOOR + WARN_PATH_ONLY claim boundary", () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "eos-orphan-floor-"));
+  const receiptPath = path.join(tmpDir, "L0_ORPHAN_EXPORT_WARN.json");
+  try {
+    const receipt = verifyOrphanExports({
+      root,
+      writeReceipt: true,
+      receiptPath,
+      failOnOrphans: false,
+    });
+    assert.equal(receipt.ratchetStatus, "AT_FLOOR");
+    assert.equal(receipt.orphanAxis, "AT_FLOOR");
+    assert.equal(receipt.surfaceAxis, "AT_FLOOR");
+    assert.equal(receipt.claimBoundary, "WARN_PATH_ONLY");
+    assert.equal(receipt.budgetRatchetStatus, "AT_FLOOR");
+    assert.equal(receipt.measuredOrphanExportsAtTip, receipt.warnOrphanExportsAbove);
+    assert.equal(receipt.measuredExportSurfaceAtTip, receipt.warnExportSurfaceAbove);
+    assert.equal(receipt.warned, false);
+    const written = JSON.parse(fs.readFileSync(receiptPath, "utf8"));
+    assert.equal(written.ratchetStatus, "AT_FLOOR");
+    assert.equal(written.orphanAxis, "AT_FLOOR");
+    assert.equal(written.surfaceAxis, "AT_FLOOR");
+    assert.equal(written.claimBoundary, "WARN_PATH_ONLY");
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test("GS-47 / BDD-003: emitOrphanWarnPathAnnotations prints Actions notice for AT_FLOOR", () => {
+  const previous = process.env.GITHUB_ACTIONS;
+  process.env.GITHUB_ACTIONS = "true";
+  const lines = [];
+  const originalLog = console.log;
+  const originalWarn = console.warn;
+  console.log = (msg) => lines.push(String(msg));
+  console.warn = (msg) => lines.push(String(msg));
+  try {
+    emitOrphanWarnPathAnnotations({
+      ratchetStatus: "AT_FLOOR",
+      orphanAxis: "HEADROOM",
+      surfaceAxis: "AT_FLOOR",
+      warned: false,
+      orphanPublicExports: 90,
+      exportSurfaceSize: 96,
+      warnOrphanExportsAbove: 96,
+      warnExportSurfaceAbove: 96,
+    });
+    assert.ok(lines.some((l) => l.includes("::notice title=L0 orphan export AT_FLOOR::")));
+    assert.ok(lines.some((l) => /mixed-axis floor/i.test(l)));
+    assert.ok(lines.some((l) => /surfaceAxis=AT_FLOOR/.test(l)));
+  } finally {
+    console.log = originalLog;
+    console.warn = originalWarn;
+    if (previous === undefined) delete process.env.GITHUB_ACTIONS;
+    else process.env.GITHUB_ACTIONS = previous;
+  }
 });
 
 test("BDD-PR-J-001: extractImportSpecifiers captures static and dynamic forms", () => {

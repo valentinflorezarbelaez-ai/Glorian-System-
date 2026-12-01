@@ -4,6 +4,7 @@ name: EOS L0 Orphan Export Warn (PR-J phase-1)
 # Grounded in SPEC-270 consumer governance + remediation P2-1 / PR-J.
 # Does NOT fail closed on verify:strict — Stage 3.03 already gates unconsumedModules.
 # Phase-2 fail-closed vanity ceilings stay deferred (not scheduled here).
+# Honesty: job green ≠ vanity-surface healthy; AT_FLOOR seals no-shrink room without HITL.
 on:
   schedule:
     - cron: "30 3 * * 1"
@@ -63,10 +64,44 @@ jobs:
             console.log(JSON.stringify({
               kind: sealed.kind,
               warned: sealed.warned,
+              ratchetStatus: sealed.ratchetStatus,
+              orphanAxis: sealed.orphanAxis,
+              surfaceAxis: sealed.surfaceAxis,
+              claimBoundary: sealed.claimBoundary,
               orphanPublicExports: sealed.orphanPublicExports,
               exportSurfaceSize: sealed.exportSurfaceSize,
               epistemicState: sealed.epistemicState,
             }));
+          '
+
+      - name: Print warn-path honesty summary
+        if: always()
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const receiptPath = "docs/evidence/L0_ORPHAN_EXPORT_WARN.json";
+            if (!fs.existsSync(receiptPath)) {
+              console.log("No orphan warn receipt — audit step may have failed before write.");
+              process.exit(0);
+            }
+            const r = JSON.parse(fs.readFileSync(receiptPath, "utf8"));
+            console.log("======================================================================");
+            console.log(" L0 ORPHAN WARN-PATH HONESTY (phase-1)");
+            console.log("======================================================================");
+            console.log(` ratchetStatus   : ${r.ratchetStatus || "UNKNOWN"}`);
+            console.log(` orphanAxis      : ${r.orphanAxis || "UNKNOWN"}`);
+            console.log(` surfaceAxis     : ${r.surfaceAxis || "UNKNOWN"}`);
+            console.log(` claimBoundary   : ${r.claimBoundary || "WARN_PATH_ONLY"}`);
+            console.log(` warned          : ${r.warned}`);
+            console.log(` orphans/surface : ${r.orphanPublicExports}/${r.exportSurfaceSize}`);
+            console.log(` budgets         : ≤${r.warnOrphanExportsAbove} / ≤${r.warnExportSurfaceAbove}`);
+            console.log(` epistemicState  : ${r.epistemicState}`);
+            console.log("----------------------------------------------------------------------");
+            console.log(" Green job ≠ PRODUCTION_READY / ≠ FLEET_VERIFIED / ≠ phase-2 fail-closed.");
+            console.log(" HEADROOM requires BOTH axes below budget; mixed floor stays AT_FLOOR.");
+            if (r.ratchetStatus === "AT_FLOOR") {
+              console.log(" AT_FLOOR: no shrink on an at-floor axis without consumers or export deletion (HITL).");
+            }
           '
 
       - name: Upload L0_ORPHAN_EXPORT_WARN artifact
