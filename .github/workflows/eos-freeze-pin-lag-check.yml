@@ -43,7 +43,8 @@ jobs:
           # Capture exit code: bash -e + pipefail would otherwise abort before
           # replaying ::warning:: / ::notice:: on RESEAL_REQUIRED / ORPHANED_PIN.
           set +e
-          npm run tip-refresh:check-pin 2>check-pin.stderr.txt | tee check-pin.json
+          # Invoke node directly — `npm run` banners would corrupt JSON.parse of the tee file.
+          node scripts/tip-refresh.mjs --check-pin 2>check-pin.stderr.txt | tee check-pin.json
           status=${PIPESTATUS[0]}
           set -e
           if [ -s check-pin.stderr.txt ]; then

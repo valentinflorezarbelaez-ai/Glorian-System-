@@ -1,11 +1,15 @@
 # OpenSpec Catalog Freshness Policy
 
-Epistemic state: `UNLOCKED_WITHIN_TESTED_SCOPE` · remediation P1-1 / PR-E
+Epistemic state: `UNLOCKED_WITHIN_TESTED_SCOPE` · remediation P1-1 / PR-E · **GS-52 Actions**  
+**SoT CLI:** `npm run catalog:freshness` → `node scripts/tip-refresh.mjs --check-catalog`  
+**SoT workflow (main only):** [`.github/workflows/eos-openspec-catalog-freshness.yml`](../../.github/workflows/eos-openspec-catalog-freshness.yml)  
+**claimBoundary:** `CATALOG_FRESHNESS_ONLY` — green ≠ `PRODUCTION_READY` / ≠ `FLEET_VERIFIED` / ≠ empty tip-refresh
 
 ## Command
 
 ```bash
 npm run catalog:freshness   # → node scripts/tip-refresh.mjs --check-catalog
+# → JSON receipt on stdout (claimBoundary=CATALOG_FRESHNESS_ONLY); Actions annotations on stderr
 ```
 
 Regenerate the committed index after Status edits or tip-seal:
@@ -29,8 +33,20 @@ Drive UNKNOWN to 0 before tip-seal. PROPOSED specs always require `**Owner**` an
 
 **Stale vs freeze pin** is therefore defined as: tip-sealed ∧ (`freezePinBoundSha` missing ∨ does not match Freeze Pin (HEAD)). `node scripts/tip-refresh.mjs --seal-pin` rewrites the Freeze Pin cell **and** re-exports the catalog so `freezePinBoundSha` stays in lockstep.
 
+## Actions contract (GS-52)
+
+Workflow [`.github/workflows/eos-openspec-catalog-freshness.yml`](../../.github/workflows/eos-openspec-catalog-freshness.yml):
+
+| Trigger | Why |
+| --- | --- |
+| `push` to `main` | Catch SHA / UNKNOWN / freeze-pin bind drift immediately after merge |
+| `workflow_dispatch` | Manual re-measure |
+| **Not** `pull_request` | PR tips may mutate `openspec/` before tip-seal; main is sealed SoT |
+
+Job uses stderr-replay (`set +e` + `PIPESTATUS` + always `cat` stderr) so `::warning::` / `::notice::` surface on FAIL. Exit follows the CLI. Honesty summary + `OPENSPEC_CATALOG_FRESHNESS` artifact always upload.
+
 ## Invariants
 
 - Layer-0 `dependencies: {}` unchanged.
 - No fleet mounts required for this gate.
-- Contract tests: `test/eosTacticalCommandEngine.test.mjs` (`BDD-OPENSPEC-FRESHNESS`).
+- Contract tests: `test/eosTacticalCommandEngine.test.mjs` (`BDD-OPENSPEC-FRESHNESS`) · `test/eosOpenspecCatalogFreshnessWorkflow.test.mjs` (GS-52).

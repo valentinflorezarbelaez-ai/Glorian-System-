@@ -29,7 +29,16 @@ test("GS-51 / BDD-001: freeze-pin lag workflow is main-only with full history", 
     "must not run on pull_request (feature-branch lag false-fails)",
   );
   assert.match(source, /fetch-depth:\s*0/, "must deepen history (shallow ≠ orphan)");
-  assert.match(source, /npm run tip-refresh:check-pin/, "must invoke tip-refresh:check-pin");
+  assert.match(
+    source,
+    /node scripts\/tip-refresh\.mjs --check-pin/,
+    "must invoke tip-refresh --check-pin via node (not npm run banners)",
+  );
+  assert.doesNotMatch(
+    source,
+    /npm run tip-refresh:check-pin/,
+    "must not use npm run (banners corrupt JSON tee)",
+  );
   assert.match(source, /PIN_HYGIENE_ONLY|claimBoundary/, "must document PIN_HYGIENE_ONLY honesty");
   assert.match(source, /not PRODUCTION_READY|≠ PRODUCTION_READY|Green job ≠ PRODUCTION_READY/i);
   assert.match(source, /empty tip-refresh/i, "must deny empty tip-refresh when NO_OP");
