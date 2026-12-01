@@ -32,7 +32,7 @@ To reach `FLEET_VERIFIED` on a workstation or dedicated environment:
 3. Run `npm run fleet:audit` (exit 0) and optionally `npm run fleet:scorecards`.
 4. For fail-closed dogfood gates: `EOS_FLEET_POSTURE_STRICT=1 npm run fleet:audit` (exits 1 under `CONTROL_PLANE_ONLY`).
 
-Mounting siblings in the Cursor Dashboard environment is **ops** (remediation PR-H), not required for control-plane merge gates. Sibling remotes are **Law IV** (External Write Barrier) — no agent writes without Level 2+.
+Mounting siblings in the Cursor Dashboard environment is **ops** (remediation PR-H), not required for control-plane merge gates. Sibling remotes are **Law IV** (External Write Barrier) — no agent writes without Level 2+. **BS-PR-5** sibling `catalog-info.yaml` batch is **CANCELED** (owner: control plane only); discovery remains `docs/backstage/fleet-components.yaml` stubs.
 
 ## Receipt fields
 

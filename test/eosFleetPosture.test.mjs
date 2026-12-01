@@ -146,3 +146,54 @@ test("BDD-WS-3-001: GIVEN cloud default WHEN docs sealed THEN CONTROL_PLANE_ONLY
   assert.equal(receipt.fleetLiveAudit, false);
   assert.notEqual(receipt.posture, "FLEET_VERIFIED");
 });
+
+test("BDD-GS-43-001: GIVEN BS-PR-5 canceled WHEN control-plane discovery docs are read THEN stubs remain SoT and sibling writes are not advertised as next", () => {
+  const fleetDoc = fs.readFileSync(path.join(projectRoot, "docs", "fleet.md"), "utf8");
+  assert.match(fleetDoc, /BS-PR-5[\s\S]*CANCELED/i);
+  assert.match(fleetDoc, /control-plane discovery SoT/i);
+  assert.doesNotMatch(
+    fleetDoc,
+    /until sibling repos land their own `catalog-info\.yaml`/,
+    "fleet.md must not advertise sibling catalog landings as the active next step",
+  );
+
+  const fleetYaml = fs.readFileSync(
+    path.join(projectRoot, "docs", "backstage", "fleet-components.yaml"),
+    "utf8",
+  );
+  assert.match(fleetYaml, /BS-PR-5[\s\S]*CANCELED/i);
+  assert.match(fleetYaml, /discovery SoT/i);
+  assert.doesNotMatch(
+    fleetYaml,
+    /until sibling repos land their own catalog-info\.yaml/,
+    "fleet stubs header must not imply sibling catalog-info.yaml landings are pending",
+  );
+  assert.doesNotMatch(
+    fleetYaml,
+    /catalog stub until sibling catalog-info\.yaml exists/,
+    "per-component descriptions must not imply pending sibling catalogs",
+  );
+
+  const appConfig = fs.readFileSync(
+    path.join(projectRoot, "docs", "backstage", "app-config.snippet.yaml"),
+    "utf8",
+  );
+  assert.match(appConfig, /BS-PR-5[\s\S]*CANCELED/i);
+  assert.doesNotMatch(
+    appConfig,
+    /enable after per-repo BS-PR-5/,
+    "app-config must not instruct enabling sibling catalog.locations after BS-PR-5",
+  );
+
+  const backstageReadme = fs.readFileSync(
+    path.join(projectRoot, "docs", "backstage", "README.md"),
+    "utf8",
+  );
+  assert.match(backstageReadme, /BS-PR-5[\s\S]*CANCELED/i);
+
+  const postureDoc = fs.readFileSync(
+    path.join(projectRoot, "docs", "governance", "CURSOR_ENVIRONMENT_FLEET_POSTURE.md"),
+    "utf8",
+  );
+  assert.match(postureDoc, /BS-PR-5[\s\S]*CANCELED/i);
+});

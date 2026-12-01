@@ -2,7 +2,9 @@
 # Source of truth for IDs / URLs: docs/projects/registry.json
 # metadata.name MUST equal registry project id.
 # Control-plane discovery entity remains root catalog-info.yaml (eos-system-control-plane).
-# These stubs are hosted on the control plane until sibling repos land their own catalog-info.yaml.
+# These stubs ARE the control-plane discovery SoT. Sibling catalog-info.yaml writes
+# (BS-PR-5 / Aberamentho · ATP-STRENGTH · Biblioteca-gnostica remotes) are CANCELED —
+# do not open sibling remotes without explicit owner re-authorization (Law IV).
 # Law VI: public annotations only — no secrets.
 
 ---
@@ -11,7 +13,7 @@ kind: Component
 metadata:
   name: aberamentho
   title: Aberamentho Pleroma Music
-  description: Registry fleet project (sacred-acoustic-app). Soundcheck scored via SPEC-299; catalog stub until sibling catalog-info.yaml exists.
+  description: Registry fleet project (sacred-acoustic-app). Soundcheck scored via SPEC-299; control-plane catalog stub (BS-PR-5 sibling writes canceled; discovery SoT remains here).
   annotations:
     github.com/project-slug: valentinflorezarbelaez-ai/Aberamentho-s-Pleroma-music
     vercel.com/project-url: https://aberamentosprelomamusic.vercel.app
@@ -48,7 +50,7 @@ kind: Component
 metadata:
   name: atp-strength
   title: ATP Strength & Hypertrophy Platform
-  description: Registry fleet project (athletic-performance-monolith). Soundcheck scored via SPEC-299; catalog stub until sibling catalog-info.yaml exists.
+  description: Registry fleet project (athletic-performance-monolith). Soundcheck scored via SPEC-299; control-plane catalog stub (BS-PR-5 sibling writes canceled; discovery SoT remains here).
   annotations:
     github.com/project-slug: valentinflorezarbelaez-ai/ATP-STRENGTH
     vercel.com/project-url: https://atp-strength.vercel.app
@@ -85,7 +87,7 @@ kind: Component
 metadata:
   name: biblioteca-gnostica-1
   title: Biblioteca Gnóstica — Preservación Digital de Textos Sagrados
-  description: Registry fleet project (cultural-archive-platform). Soundcheck scored via SPEC-299; catalog stub until sibling catalog-info.yaml exists.
+  description: Registry fleet project (cultural-archive-platform). Soundcheck scored via SPEC-299; control-plane catalog stub (BS-PR-5 sibling writes canceled; discovery SoT remains here).
   annotations:
     github.com/project-slug: valentinflorezarbelaez-ai/Biblioteca-gnostica
     vercel.com/project-url: https://biblioteca-gnostica.vercel.app
@@ -122,7 +124,7 @@ kind: Component
 metadata:
   name: control-de-asistencia-abopack
   title: Avo Pack S.A.S. — Central de Asistencia y Liquidación Laboral
-  description: Registry fleet project (industrial-operations-suite). Soundcheck scored via SPEC-299; catalog stub until sibling catalog-info.yaml exists.
+  description: Registry fleet project (industrial-operations-suite). Soundcheck scored via SPEC-299; control-plane catalog stub (BS-PR-5 sibling writes canceled; discovery SoT remains here).
   annotations:
     github.com/project-slug: valentinflorezarbelaez-ai/Avo-pak
     vercel.com/project-url: https://avo-pack.vercel.app
@@ -159,7 +161,7 @@ kind: Component
 metadata:
   name: crud-slack
   title: TaskFlow AI — Omnichannel Request-to-Task CRUD & Triage
-  description: Registry fleet project (ai-productivity-workspace). Soundcheck scored via SPEC-299; catalog stub until sibling catalog-info.yaml exists.
+  description: Registry fleet project (ai-productivity-workspace). Soundcheck scored via SPEC-299; control-plane catalog stub (BS-PR-5 sibling writes canceled; discovery SoT remains here).
   annotations:
     github.com/project-slug: valentinflorezarbelaez-ai/Crud-slack
     vercel.com/project-url: https://crud-slack.vercel.app
@@ -196,7 +198,7 @@ kind: Component
 metadata:
   name: donaciones
   title: Portal de Donaciones — Sede AGEAC & Tercer Factor
-  description: Registry fleet project (general-application). Soundcheck scored via SPEC-299; catalog stub until sibling catalog-info.yaml exists.
+  description: Registry fleet project (general-application). Soundcheck scored via SPEC-299; control-plane catalog stub (BS-PR-5 sibling writes canceled; discovery SoT remains here).
   annotations:
     github.com/project-slug: valentinflorezarbelaez-ai/Donaciones
     vercel.com/project-url: https://donaciones-drab.vercel.app
@@ -233,7 +235,7 @@ kind: Component
 metadata:
   name: eos-system
   title: Glorian (Control Plane Core)
-  description: Registry fleet project (control-plane-monolith). Soundcheck scored via SPEC-299; catalog stub until sibling catalog-info.yaml exists.
+  description: Registry fleet project (control-plane-monolith). Soundcheck scored via SPEC-299; control-plane catalog stub (BS-PR-5 sibling writes canceled; discovery SoT remains here).
   annotations:
     github.com/project-slug: valentinflorezarbelaez-ai/Glorian-System-
     vercel.com/project-url: https://glorian-system.vercel.app
@@ -271,7 +273,7 @@ kind: Component
 metadata:
   name: performance-talent-group
   title: PTG — Performance Talent Group
-  description: Registry fleet project (enterprise-operations). Soundcheck scored via SPEC-299; catalog stub until sibling catalog-info.yaml exists.
+  description: Registry fleet project (enterprise-operations). Soundcheck scored via SPEC-299; control-plane catalog stub (BS-PR-5 sibling writes canceled; discovery SoT remains here).
   annotations:
     github.com/project-slug: valentinflorezarbelaez-ai/Performance-Talent-Group
     vercel.com/project-url: https://ptg-performance-talent-group.vercel.app
@@ -308,7 +310,7 @@ kind: Component
 metadata:
   name: portafolio
   title: Portafolio Oficial — Valentín Flórez
-  description: Registry fleet project (executive-showcase). Soundcheck scored via SPEC-299; catalog stub until sibling catalog-info.yaml exists.
+  description: Registry fleet project (executive-showcase). Soundcheck scored via SPEC-299; control-plane catalog stub (BS-PR-5 sibling writes canceled; discovery SoT remains here).
   annotations:
     github.com/project-slug: valentinflorezarbelaez-ai/portafolio
     vercel.com/project-url: https://portafolio-valentin.vercel.app
@@ -345,7 +347,7 @@ kind: Component
 metadata:
   name: trading-family-office
   title: Trading Family Office — Aladdin & Vanguard Governance Dashboard
-  description: Registry fleet project (executive-family-office-app). Soundcheck scored via SPEC-299; catalog stub until sibling catalog-info.yaml exists.
+  description: Registry fleet project (executive-family-office-app). Soundcheck scored via SPEC-299; control-plane catalog stub (BS-PR-5 sibling writes canceled; discovery SoT remains here).
   annotations:
     github.com/project-slug: valentinflorezarbelaez-ai/TRADING-FAMILY-OFFICE-
     vercel.com/project-url: https://trading-family-office.vercel.app

@@ -37,13 +37,9 @@ catalog:
 #     scorecardApiUrl: https://glorian-system.vercel.app/api/scorecard?kind=soundcheck
 #     fleetPostureDefault: CONTROL_PLANE_ONLY
 
-# Future sibling catalog-info.yaml URLs (enable after per-repo BS-PR-5..N land):
-#   - https://github.com/valentinflorezarbelaez-ai/Aberamentho-s-Pleroma-music/blob/main/catalog-info.yaml
-#   - https://github.com/valentinflorezarbelaez-ai/ATP-STRENGTH/blob/main/catalog-info.yaml
-#   - https://github.com/valentinflorezarbelaez-ai/Biblioteca-gnostica/blob/main/catalog-info.yaml
-#   - https://github.com/valentinflorezarbelaez-ai/Avo-pak/blob/main/catalog-info.yaml
-#   - https://github.com/valentinflorezarbelaez-ai/Crud-slack/blob/main/catalog-info.yaml
-#   - https://github.com/valentinflorezarbelaez-ai/Donaciones/blob/main/catalog-info.yaml
-#   - https://github.com/valentinflorezarbelaez-ai/Performance-Talent-Group/blob/main/catalog-info.yaml
-#   - https://github.com/valentinflorezarbelaez-ai/portafolio/blob/main/catalog-info.yaml
-#   - https://github.com/valentinflorezarbelaez-ai/TRADING-FAMILY-OFFICE-/blob/main/catalog-info.yaml
+# BS-PR-5 sibling catalog-info.yaml batch — CANCELED (owner 2026-11-30 America/Bogota).
+# Control plane only: keep discovery via docs/backstage/fleet-components.yaml stubs.
+# Do NOT enable external sibling catalog.locations without explicit re-authorization.
+# Historical targets (stand down — Law IV External Write Barrier):
+#   Aberamentho · ATP-STRENGTH · Biblioteca-gnostica · Avo-pak · Crud-slack ·
+#   Donaciones · Performance-Talent-Group · portafolio · TRADING-FAMILY-OFFICE-
