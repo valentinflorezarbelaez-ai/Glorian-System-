@@ -94,4 +94,21 @@ test("SPEC-177 / P3-2: Nightly mutation/flaky ritual doc is published", () => {
   assert.match(ritual, /MUTATION_NIGHTLY/, "ritual must name MUTATION_NIGHTLY receipt");
   assert.match(ritual, /verify:strict/, "ritual must keep PR/strict path SKIP guidance");
   assert.match(ritual, /eos-nightly-deep-gates\.yml/, "ritual must point at the workflow");
+  assert.match(ritual, /tla2tools\.jar/, "ritual must document TLC download reliability parity");
+});
+
+test("GS-45: Nightly TLC jar download shares sovereign retry/backoff", () => {
+  const nightly = fs.readFileSync(workflowPath, "utf8");
+  const sovereign = fs.readFileSync(path.join(root, ".github/workflows/eos-sovereign-cicd.yml"), "utf8");
+
+  const tlcJob = nightly.slice(nightly.indexOf("tlc-formal-model-gate:"));
+  assert.ok(tlcJob.length > 0, "tlc-formal-model-gate job must exist");
+  assert.match(tlcJob, /curl -fsSL --retry 3 --retry-all-errors --retry-delay 2/, "nightly TLC curl must retry");
+  assert.match(tlcJob, /for attempt in 1 2 3 4 5/, "nightly TLC must use outer attempt loop");
+  assert.match(tlcJob, /\[ -s tools\/tla2tools\.jar \]/, "nightly TLC must reject empty JAR");
+  assert.match(tlcJob, /Failed to download tla2tools\.jar after retries/, "nightly TLC must fail-closed after retries");
+
+  // Parity with the EngProd matrix download (same release URL + retry shape).
+  assert.match(sovereign, /curl -fsSL --retry 3 --retry-all-errors --retry-delay 2/);
+  assert.match(sovereign, /for attempt in 1 2 3 4 5/);
 });
