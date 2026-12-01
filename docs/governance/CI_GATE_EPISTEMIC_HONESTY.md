@@ -20,6 +20,10 @@ A green control-plane CI matrix is **`PRODUCTION_READY_WITHIN_TESTED_SCOPE`** fo
 2. **Nightly TLC jar download** must share sovereign’s retry/backoff (transient CDN / non-2xx), fail-closed after attempts.
 3. Nightly mutation/flaky receipts stay `NIGHTLY_FAIL_CLOSED` artifacts — not tip-sealed `PRODUCTION_READY`.
 
+## Related warn-path honesty
+
+Weekly L0 orphan export warn (`exports:orphan-warn`) seals `ratchetStatus` (`HEADROOM` \| `AT_FLOOR` \| `BREACHED`) with `claimBoundary: WARN_PATH_ONLY`. Job green ≠ vanity-surface healthy and ≠ phase-2 fail-closed — see [`L0_ORPHAN_EXPORT_WARN.md`](./L0_ORPHAN_EXPORT_WARN.md).
+
 ## Explicit non-goals
 
 - Inflating registry `LEVEL_3_PRODUCTION_AUTHORIZED` into live Soundcheck success

@@ -1,6 +1,6 @@
 # L0 public export-surface orphan warn (PR-J / WS-5 phase-1)
 
-**Status:** Phase-1 warn-only · weekly job + local npm script  
+**Status:** Phase-1 warn-only · weekly job + local npm script · **AT_FLOOR honesty sealed**  
 **SoT:** `SPEC-270` FR-270-006 (consumer governance) · remediation **P2-1 / PR-J**  
 **NOT** wired into `npm run verify:strict` Stage 3.03 (that gate already fail-closes on `unconsumedModules === 0`).
 
@@ -11,6 +11,7 @@
 | **Export surface size** | Count of `package.json` `exports` subpaths excluding `"."` |
 | **Orphan public export** | Subpath with **zero** in-repo code imports of `eos-system-landing/<subpath>` (static / dynamic / require) |
 | **Module moratorium** | Separate: `npm run consumers:audit` / `MODULE_CONSUMER_GRAPH.json` (fail-closed) |
+| **Ratchet status** | Live `HEADROOM` \| `AT_FLOOR` \| `BREACHED` vs committed budget (receipt + CI annotations) |
 
 Public subpath exports that are only reached via relative `src/core/...` imports still count as **orphan public API surface** (vanity surface). That is intentional for the warn ratchet.
 
@@ -22,6 +23,16 @@ Public subpath exports that are only reached via relative `src/core/...` imports
 | **2 (deferred)** | Fail-closed via `--fail-on-orphans`; optional vanity ceiling tighten | **Not** on PR / `verify:strict` yet |
 
 Baselines **MAY ONLY stay or shrink** (same discipline as other quality budgets). Do not invent a lower vanity ceiling in phase-1 without HITL.
+
+## Warn-path honesty (AT_FLOOR)
+
+| `ratchetStatus` | Meaning | Operator reading |
+| --- | --- | --- |
+| `HEADROOM` | Measured counts **below** both budgets | Room to absorb small surface growth before warn |
+| `AT_FLOOR` | Measured **equals** both budgets | **No shrink** until package-name consumers land or exports are deleted; weekly green ≠ healthier surface |
+| `BREACHED` | Measured **above** a budget | Phase-1 still exit 0; Actions `::warning::`; do not treat green as vanity-surface healthy |
+
+Receipt `claimBoundary` is always `WARN_PATH_ONLY` — never `PRODUCTION_READY`, never `FLEET_VERIFIED`, never phase-2 authorization.
 
 ## Commands
 
@@ -41,9 +52,11 @@ node scripts/verify-orphan-exports.mjs --fail-on-orphans
 Workflow: [`.github/workflows/eos-l0-orphan-export-warn.yml`](../../.github/workflows/eos-l0-orphan-export-warn.yml)
 
 - Schedule: weekly + `workflow_dispatch`
-- Runs `npm run exports:orphan-warn`
+- Runs `npm run exports:orphan-warn` (emits `::notice::` / `::warning::` under `GITHUB_ACTIONS`)
+- Seals `ratchetStatus` + `claimBoundary` into the weekly receipt
+- Prints a warn-path honesty summary step (green ≠ PRODUCTION_READY / ≠ phase-2)
 - Uploads `L0_ORPHAN_EXPORT_WARN` artifact
-- Job stays green on warn (phase-1); annotations appear in logs as `WARN`
+- Job stays green on warn (phase-1); breach annotations appear as Actions warnings
 
 ## Explicit non-goals
 
