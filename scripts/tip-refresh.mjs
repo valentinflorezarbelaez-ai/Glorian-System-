@@ -12,8 +12,10 @@
  *   node scripts/tip-refresh.mjs             # write updates
  *   node scripts/tip-refresh.mjs --dry-run   # print deltas only
  *   node scripts/tip-refresh.mjs --check-catalog  # OpenSpec freshness gate (no writes)
+ *   node scripts/tip-refresh.mjs --check-pin      # Freeze Pin lag hygiene (no writes)
  *   npm run tip-refresh                      # via package.json
  *   npm run catalog:freshness                # alias → --check-catalog
+ *   npm run tip-refresh:check-pin            # alias → --check-pin
  */
 
 import { execFileSync } from "node:child_process";
@@ -25,8 +27,12 @@ const root = process.cwd();
 const dryRun = process.argv.includes("--dry-run");
 const sealPinOnly = process.argv.includes("--seal-pin");
 const checkCatalog = process.argv.includes("--check-catalog");
+const checkPin = process.argv.includes("--check-pin");
 const outArg = process.argv.find((a) => a.startsWith("--out="));
 const customOutPath = outArg ? path.resolve(root, outArg.slice("--out=".length)) : null;
+
+/** Max commits Freeze Pin may lag HEAD before tip-refresh --seal-pin is required. */
+const FREEZE_PIN_MAX_LAG = 2;
 
 const TRANSIENT_LOCK_CODES = new Set(["UNKNOWN", "EBUSY", "EPERM", "EACCES"]);
 
@@ -138,6 +144,145 @@ async function runCatalogFreshnessCheck() {
 
 if (checkCatalog) {
   await runCatalogFreshnessCheck();
+  process.exit(0);
+}
+
+/**
+ * Freeze Pin lag hygiene gate (GS-49).
+ *
+ * Machines / agents decide tip-refresh NO-OP vs reseal without re-deriving policy:
+ *   - pin is ancestor of HEAD AND lag ≤ FREEZE_PIN_MAX_LAG → decision NO_OP (exit 0)
+ *   - lag > max → RESEAL_REQUIRED (exit 1)
+ *   - pin not ancestor → ORPHANED_PIN (exit 1)
+ *
+ * claimBoundary: PIN_HYGIENE_ONLY — green check ≠ PRODUCTION_READY / ≠ FLEET_VERIFIED /
+ * ≠ authorization to open an empty tip-refresh PR when NO_OP.
+ * See docs/governance/FREEZE_PIN_LAG.md.
+ */
+async function runFreezePinLagCheck() {
+  const freezePath = path.join(root, "docs/releases/EOS_FREEZE_GATE_STATUS.md");
+  const fail = (message, extra = {}) => {
+    const report = {
+      ok: false,
+      decision: extra.decision || "CHECK_FAILED",
+      claimBoundary: "PIN_HYGIENE_ONLY",
+      epistemicState: "PIN_HYGIENE_ACTION_REQUIRED",
+      maxLag: FREEZE_PIN_MAX_LAG,
+      error: message,
+      ...extra,
+    };
+    console.error(JSON.stringify(report, null, 2));
+    process.exit(1);
+  };
+
+  if (!fs.existsSync(freezePath)) {
+    fail("missing docs/releases/EOS_FREEZE_GATE_STATUS.md");
+  }
+
+  const { parseFreezeGatePosture } = await import("../src/core/eosTacticalCommandEngine.ts");
+  const freezeDoc = fs.readFileSync(freezePath, "utf8");
+  const { tipPinned, pinSha } = parseFreezeGatePosture(freezeDoc);
+
+  let headFull;
+  let headShort;
+  try {
+    headFull = execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim();
+    headShort = execFileSync("git", ["rev-parse", "--short", "HEAD"], { cwd: root, encoding: "utf8" }).trim();
+  } catch (err) {
+    fail(`git rev-parse HEAD failed: ${err?.message ?? err}`);
+  }
+
+  if (!pinSha) {
+    fail("Freeze Pin (HEAD) missing or unparseable (tip must be ACTIVE_FREEZE_GATE_PINNED)", {
+      tipPinned,
+      head: headFull,
+      headShort,
+      decision: "CHECK_FAILED",
+    });
+  }
+
+  let pinFull;
+  try {
+    pinFull = execFileSync("git", ["rev-parse", "--verify", pinSha], { cwd: root, encoding: "utf8" }).trim();
+  } catch {
+    fail(`Freeze Pin ${pinSha} is not a resolvable git object`, {
+      tipPinned,
+      pinShort: pinSha,
+      head: headFull,
+      headShort,
+      decision: "ORPHANED_PIN",
+      isAncestor: false,
+      lag: null,
+    });
+  }
+
+  let isAncestor = false;
+  try {
+    execFileSync("git", ["merge-base", "--is-ancestor", pinFull, "HEAD"], {
+      cwd: root,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    isAncestor = true;
+  } catch {
+    isAncestor = false;
+  }
+
+  let lag = null;
+  if (isAncestor) {
+    lag = Number(
+      execFileSync("git", ["rev-list", "--count", `${pinFull}..HEAD`], {
+        cwd: root,
+        encoding: "utf8",
+      }).trim(),
+    );
+  }
+
+  let decision;
+  if (!isAncestor) decision = "ORPHANED_PIN";
+  else if (lag > FREEZE_PIN_MAX_LAG) decision = "RESEAL_REQUIRED";
+  else decision = "NO_OP";
+
+  const report = {
+    ok: decision === "NO_OP",
+    decision,
+    pinSha: pinFull,
+    pinShort: pinSha,
+    head: headFull,
+    headShort,
+    lag,
+    maxLag: FREEZE_PIN_MAX_LAG,
+    tipPinned,
+    isAncestor,
+    claimBoundary: "PIN_HYGIENE_ONLY",
+    epistemicState: decision === "NO_OP" ? "PIN_CLEAN_WITHIN_BUDGET" : "PIN_HYGIENE_ACTION_REQUIRED",
+    claimsDenied: [
+      "PRODUCTION_READY",
+      "FLEET_VERIFIED",
+      "empty tip-refresh PR when decision=NO_OP",
+    ],
+    policy: "ancestor+lag<=2→NO_OP; else tip-refresh + tip-refresh:seal ritual",
+  };
+
+  console.log(JSON.stringify(report, null, 2));
+
+  if (process.env.GITHUB_ACTIONS === "true") {
+    if (decision === "NO_OP") {
+      console.log(
+        `::notice::Freeze Pin clean — ancestor lag=${lag}≤${FREEZE_PIN_MAX_LAG}; tip-refresh NO-OP (claimBoundary=PIN_HYGIENE_ONLY)`,
+      );
+    } else {
+      console.log(
+        `::warning::Freeze Pin ${decision} — lag=${lag ?? "n/a"} isAncestor=${isAncestor}; run tip-refresh + tip-refresh:seal (not empty PR when NO_OP)`,
+      );
+    }
+  }
+
+  if (decision !== "NO_OP") process.exit(1);
+}
+
+if (checkPin) {
+  await runFreezePinLagCheck();
   process.exit(0);
 }
 

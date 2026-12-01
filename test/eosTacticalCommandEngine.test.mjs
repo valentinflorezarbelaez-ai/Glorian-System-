@@ -117,6 +117,11 @@ describe("SPEC-129: Tier S-0 Tactical Apex — Command Engine & OpenSpec Indexer
       assert.equal(pkg.scripts?.["catalog:freshness"]?.trim(), "node scripts/tip-refresh.mjs --check-catalog");
     });
 
+    it("package.json tip-refresh:check-pin maps to tip-refresh --check-pin", () => {
+      const pkg = JSON.parse(fs.readFileSync(path.join(projectRoot, "package.json"), "utf8"));
+      assert.equal(pkg.scripts?.["tip-refresh:check-pin"]?.trim(), "node scripts/tip-refresh.mjs --check-pin");
+    });
+
     it("committed OpenSpec index matches live extract (totalSpecs + catalogSha256 + digests)", () => {
       const live = engine.extractOpenSpecs();
       const liveSha = crypto.createHash("sha256").update(JSON.stringify(live)).digest("hex");
