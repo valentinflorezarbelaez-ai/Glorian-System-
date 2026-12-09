@@ -7,10 +7,12 @@
 import "./lib/testEvidence.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { EosContainerSandbox } from "../src/core/eosContainerSandbox.ts";
 import { runExternalFleetPilot } from "../scripts/run-external-fleet-pilot.mjs";
 
 function createTempRepo(parentDir, name, files) {
@@ -76,4 +78,52 @@ test("BDD-1201: runExternalFleetPilot exercises full lifecycle, tamper rejection
     assert.equal(/^[a-f0-9]{64}$/.test(repo.reviewedDiffSha256), true);
     assert.ok(repo.timingsMs.total > 0);
   }
+});
+
+test("local Docker pilot reports missing prerequisites before cloning and rejects ambiguous CLI arguments", () => {
+  const entry = fileURLToPath(new URL("../scripts/run-external-fleet-pilot.mjs", import.meta.url));
+  const env = { ...process.env };
+  delete env.EOS_SANDBOX_IMAGE;
+  const run = (...args) => spawnSync(process.execPath, [entry, ...args], { encoding: "utf8", env });
+  const absent = run("--docker-repo", "unused path with spaces");
+  assert.equal(absent.status, 1);
+  assert.match(absent.stderr, /Docker is required.*EOS_SANDBOX_IMAGE/);
+  assert.doesNotMatch(absent.stdout, /PASS/);
+  for (const args of [
+    ["--docker-repo"],
+    ["--docker-repo", "--live-fleet"],
+    ["--docker-repo", ".", "--write-receipt"],
+  ]) {
+    const invalid = run(...args);
+    assert.equal(invalid.status, 2);
+    assert.match(invalid.stderr, /Usage:/);
+  }
+});
+
+test("local Docker pilot requests the image's Node executable and requires a sandbox receipt", async (t) => {
+  const scratch = fs.mkdtempSync(path.join(fs.realpathSync.native(os.tmpdir()), "eos-pilot-docker-fixture-"));
+  t.after(() => fs.rmSync(scratch, { recursive: true, force: true, maxRetries: 4, retryDelay: 50 }));
+  const dockerRepo = createTempRepo(scratch, "local source", { "index.html": "<title>Pilot</title>" });
+  const head = () => execFileSync("git", ["rev-parse", "HEAD"], { cwd: dockerRepo, encoding: "utf8" }).trim();
+  const originalHead = head();
+  const receiptPath = path.join(scratch, "mock-sandbox-receipt.json");
+  t.mock.method(EosContainerSandbox.prototype, "doctor", () => ({ ready: true, message: "Test double" }));
+  let writeReceipt = true;
+  t.mock.method(EosContainerSandbox.prototype, "run", async (options) => {
+    assert.equal(options.command, "node");
+    assert.equal(options.applyChanges, false);
+    assert.equal(fs.existsSync(path.join(options.worktreePath, ".eos-pilot-probe.json")), true);
+    if (writeReceipt) fs.writeFileSync(receiptPath, JSON.stringify({ status: "COMPLETED" }));
+    return { success: true, status: "COMPLETED", receiptPath: writeReceipt ? receiptPath : null };
+  });
+  const report = await runExternalFleetPilot({ dockerRepo });
+  assert.equal(report.environment.validationBackend, "DOCKER_ENGINE");
+  assert.equal(report.summary.lifecyclePassCount, 1);
+  assert.equal(report.repositories[0].sandboxReceiptPath, receiptPath);
+  writeReceipt = false;
+  await assert.rejects(runExternalFleetPilot({ dockerRepo }), /did not produce a sandbox receipt/);
+  assert.equal(head(), originalHead);
+  assert.equal(execFileSync("git", ["status", "--porcelain"], { cwd: dockerRepo, encoding: "utf8" }), "");
+  assert.equal(fs.existsSync(path.join(dockerRepo, ".eos")), false);
+  assert.equal(fs.existsSync(path.join(dockerRepo, ".worktrees")), false);
 });

@@ -222,6 +222,12 @@ node bin/eos.mjs worktree add task
 node bin/eos.mjs sandbox run .worktrees/task -- node --version
 ```
 
+To check the workflow with a real Docker engine, use a local Git repository and the pinned Node image configured above. The pilot runs a small Node probe in a temporary clone of the committed code. It prints the sandbox receipt path on success and exits with an error if Docker is unavailable.
+
+```powershell
+node scripts/run-external-fleet-pilot.mjs --docker-repo "<local-repository>"
+```
+
 Include `--apply` before `--` to preserve successful edits from the temporary workspace copy. Because the container runs without network access, all compilers and dependencies must already reside inside the pinned image or copied workspace.
 
 ---

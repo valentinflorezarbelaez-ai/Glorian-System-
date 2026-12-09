@@ -30,8 +30,21 @@ function roundMs(value) {
 }
 
 function runGit(cwd, args) {
+  const env = { ...process.env };
+  for (const key of [
+    "GIT_DIR",
+    "GIT_COMMON_DIR",
+    "GIT_WORK_TREE",
+    "GIT_INDEX_FILE",
+    "GIT_PREFIX",
+    "GIT_OBJECT_DIRECTORY",
+    "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+  ]) {
+    delete env[key];
+  }
   return execFileSync("git", args, {
     cwd,
+    env,
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
     windowsHide: true,
@@ -107,7 +120,7 @@ function assertTamperRejected(flow, cloneDir, workflowId) {
   }
 }
 
-async function exerciseRepositoryLifecycle(target, pilotRoot, flow) {
+async function exerciseRepositoryLifecycle(target, pilotRoot, { flow, validationBackend }) {
   const cloneDir = path.join(pilotRoot, target.id);
   const timingsMs = {};
   const totalStart = performance.now();
@@ -147,19 +160,24 @@ async function exerciseRepositoryLifecycle(target, pilotRoot, flow) {
     probePath,
     JSON.stringify({ pilot: "EOS_EXTERNAL_FLEET_PILOT", repoId: target.id, baseCommit: started.baseCommit }, null, 2) +
       "\n",
-    "utf8",
+    { encoding: "utf8", flag: "wx" },
   );
   runGit(started.worktreePath, ["add", ".eos-pilot-probe.json"]);
   runGit(started.worktreePath, ["commit", "-m", "chore(pilot): isolated EOS workflow probe"]);
 
   const tValidate = performance.now();
-  const validation = await flow.validate(cloneDir, started.workflowId, process.execPath, [
+  const isDocker = validationBackend === "DOCKER_ENGINE";
+  const validation = await flow.validate(cloneDir, started.workflowId, isDocker ? "node" : process.execPath, [
     "-e",
     "const fs=require('node:fs'); JSON.parse(fs.readFileSync('.eos-pilot-probe.json','utf8'));",
   ]);
   timingsMs.validate = roundMs(performance.now() - tValidate);
   if (!validation.success || validation.status !== "COMPLETED") {
     throw new Error(`Pilot validation failed for ${target.id}: ${validation.error || validation.status}`);
+  }
+
+  if (isDocker && !validation.receiptPath) {
+    throw new Error(`Docker validation for ${target.id} did not produce a sandbox receipt.`);
   }
 
   const tReview = performance.now();
@@ -205,6 +223,7 @@ async function exerciseRepositoryLifecycle(target, pilotRoot, flow) {
       circularDependencies: guardReport.circularDependencies.length,
     },
     validationStatus: validation.status,
+    ...(isDocker ? { sandboxReceiptPath: validation.receiptPath } : {}),
     reviewedDiffSha256: reviewed.diffSha256,
     tamperRejected,
     appliedFastForwardVerified: appliedHead === reviewed.headCommit,
@@ -217,15 +236,31 @@ async function exerciseRepositoryLifecycle(target, pilotRoot, flow) {
 }
 
 export async function runExternalFleetPilot(options = {}) {
-  const targets = options.targets || getDefaultFleetTargets();
+  const dockerRepo = options.dockerRepo;
+  const targets = dockerRepo
+    ? [
+        {
+          id: "local-repo",
+          name: path.basename(path.resolve(dockerRepo)),
+          cloneSource: path.resolve(dockerRepo),
+          sourceType: "local_no_local_clone",
+        },
+      ]
+    : options.targets || getDefaultFleetTargets();
+  if (dockerRepo && options.writeReceipt && !options.receiptPath) {
+    throw new Error("Choose a separate receiptPath for a single-repository pilot.");
+  }
+  const doctorReport = options.doctorOverride || new EosContainerSandbox().doctor();
+  if (dockerRepo && !doctorReport.ready) {
+    throw new Error(`Docker is required for this pilot: ${doctorReport.message}`);
+  }
+  const runner = createWorkflowRunner(doctorReport);
   const pilotRoot = fs.mkdtempSync(path.join(fs.realpathSync.native(os.tmpdir()), "glorian-external-pilot-"));
-  const doctorReport = options.doctorOverride || new EosContainerSandbox(pilotRoot).doctor();
-  const { validationBackend, flow } = createWorkflowRunner(doctorReport);
   const results = [];
 
   try {
     for (const target of targets) {
-      results.push(await exerciseRepositoryLifecycle(target, pilotRoot, flow));
+      results.push(await exerciseRepositoryLifecycle(target, pilotRoot, runner));
     }
   } finally {
     fs.rmSync(pilotRoot, { recursive: true, force: true, maxRetries: 4, retryDelay: 75 });
@@ -239,7 +274,7 @@ export async function runExternalFleetPilot(options = {}) {
       platform: process.platform,
       arch: process.arch,
       nodeVersion: process.version,
-      validationBackend,
+      validationBackend: runner.validationBackend,
       dockerReady: doctorReport.ready,
       dockerDoctorMessage: doctorReport.message,
       isolatedCloneRoot: "os.tmpdir() (removed in finally)",
@@ -263,13 +298,27 @@ export async function runExternalFleetPilot(options = {}) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(__filename)) {
-  const writeReceipt = process.argv.includes("--write-receipt");
-  const liveFleet = process.argv.includes("--live-fleet");
-  if (!liveFleet && !process.argv.includes("--dry-run")) {
-    console.log("Usage: node scripts/run-external-fleet-pilot.mjs --live-fleet [--write-receipt]");
+  const args = process.argv.slice(2);
+  const dockerRepoMode = args.includes("--docker-repo");
+  if (dockerRepoMode && (args.length !== 2 || args[0] !== "--docker-repo" || !args[1] || args[1].startsWith("--"))) {
+    console.error("Usage: node scripts/run-external-fleet-pilot.mjs --docker-repo <local-repository>");
+    process.exit(2);
+  }
+  if (!dockerRepoMode && !args.includes("--live-fleet") && !args.includes("--dry-run")) {
+    console.log(
+      "Usage: node scripts/run-external-fleet-pilot.mjs --live-fleet [--write-receipt] | --docker-repo <local-repository>",
+    );
     process.exit(0);
   }
-  const receipt = await runExternalFleetPilot({ writeReceipt });
+  let receipt;
+  try {
+    receipt = await runExternalFleetPilot(
+      dockerRepoMode ? { dockerRepo: args[1] } : { writeReceipt: args.includes("--write-receipt") },
+    );
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exit(1);
+  }
   console.log("=== GLORIAN EXTERNAL FLEET LIFECYCLE PILOT ===");
   console.log(`Backend : ${receipt.environment.validationBackend}`);
   console.log(
@@ -279,6 +328,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(__filename
     console.log(
       ` - ${repo.id}: passed=${repo.passed} stack="${repo.detectedStack}" guardFiles=${repo.guardMetrics.scannedFilesCount} totalMs=${repo.timingsMs.total}`,
     );
+    if (repo.sandboxReceiptPath) console.log(`   Sandbox receipt: ${repo.sandboxReceiptPath}`);
   }
   if (receipt.summary.lifecyclePassCount !== receipt.summary.repositoriesTested) {
     process.exit(1);
