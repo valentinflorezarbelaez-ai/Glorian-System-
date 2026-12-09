@@ -80,6 +80,19 @@ function validatePinnedImage(imageRef: string | undefined): DockerImageInfo {
 }
 
 function verifyDockerEngine(runDockerSync: (args: readonly string[], timeout: number) => string): void {
+  const contextName = runDockerSync(["context", "show"], 5_000);
+  const contextData = JSON.parse(runDockerSync(["context", "inspect", contextName], 5_000)) as Array<{
+    Endpoints?: { docker?: { Host?: string } };
+  }>;
+  const contextHost = contextData[0]?.Endpoints?.docker?.Host || "";
+  const configuredHost = process.env.DOCKER_CONTEXT ? contextHost : process.env.DOCKER_HOST || contextHost;
+  const isLocalPipe = /^(npipe|unix):\/\//i.test(configuredHost);
+  const isLocalTcp = /^tcp:\/\/(localhost|127(?:\.\d{1,3}){3}|\[::1\])(?::\d+)?$/i.test(configuredHost);
+  if (!isLocalPipe && !isLocalTcp) {
+    throw new Error(
+      "Remote Docker contexts are not allowed; configure a local Docker Desktop or local Engine context.",
+    );
+  }
   const osType = runDockerSync(["info", "--format", "{{.OSType}}"], 8_000);
   if (osType !== "linux")
     throw new Error("EOS sandbox requires a Linux container engine; no fallback execution is allowed.");
@@ -103,17 +116,20 @@ function verifyDockerEngine(runDockerSync: (args: readonly string[], timeout: nu
   if (Array.isArray(warnings) && warnings.some((warning) => /memory|swap|pids|cpu cfs quota/i.test(warning))) {
     throw new Error(`Docker reports unsupported resource limits: ${warnings.join("; ")}`);
   }
-  const contextName = runDockerSync(["context", "show"], 5_000);
-  const contextData = JSON.parse(runDockerSync(["context", "inspect", contextName], 5_000)) as Array<{
-    Endpoints?: { docker?: { Host?: string } };
-  }>;
-  const configuredHost = process.env.DOCKER_HOST || contextData[0]?.Endpoints?.docker?.Host || "";
-  const isLocalPipe = /^(npipe|unix):\/\//i.test(configuredHost);
-  const isLocalTcp = /^tcp:\/\/(localhost|127(?:\.\d{1,3}){3}|\[::1\])(?::\d+)?$/i.test(configuredHost);
-  if (!isLocalPipe && !isLocalTcp) {
-    throw new Error(
-      "Remote Docker contexts are not allowed; configure a local Docker Desktop or local Engine context.",
-    );
+}
+
+function verifyLocalImageDigest(
+  runDockerSync: (args: readonly string[], timeout: number) => string,
+  image: DockerImageInfo,
+): void {
+  const digests: unknown = JSON.parse(
+    runDockerSync(["image", "inspect", "--format", "{{json .RepoDigests}}", image.ref], 8_000),
+  );
+  if (
+    !Array.isArray(digests) ||
+    !digests.some((entry) => typeof entry === "string" && entry.endsWith(`@${image.digest}`))
+  ) {
+    throw new Error("Pinned image digest is not present in local Docker image metadata.");
   }
 }
 
@@ -254,9 +270,9 @@ export class EosContainerSandbox {
     readonly message: string;
   } {
     try {
-      verifyDockerEngine(this.execDockerSync);
       const image = validatePinnedImage(process.env.EOS_SANDBOX_IMAGE);
-      this.execDockerSync(["image", "inspect", "--format", "{{json .RepoDigests}}", image.ref], 8_000);
+      verifyDockerEngine(this.execDockerSync);
+      verifyLocalImageDigest(this.execDockerSync, image);
       const availableRuntimes = detectAvailableRuntimes(this.execDockerSync);
       const runtimes = [...availableRuntimes].sort();
       return {
@@ -314,12 +330,7 @@ export class EosContainerSandbox {
     const effectiveRuntime = resolveSandboxRuntime(options.runtime, availableRuntimes);
     const repoRoot = fs.realpathSync.native(this.repoRoot);
     const worktree = getRegisteredWorktree(repoRoot, options.worktreePath);
-    const inspectDigest = JSON.parse(
-      this.execDockerSync(["image", "inspect", "--format", "{{json .RepoDigests}}", image.ref], 8_000),
-    ) as string[] | null;
-    if (!Array.isArray(inspectDigest) || !inspectDigest.some((digest) => digest.endsWith(`@${image.digest}`))) {
-      throw new Error("Pinned image digest is not present in local Docker image metadata.");
-    }
+    verifyLocalImageDigest(this.execDockerSync, image);
 
     const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "eos-sandbox-"));
     try {

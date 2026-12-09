@@ -74,6 +74,30 @@ test("flow inspect and plan are read-only and clearly scoped as heuristics", (t)
   assert.equal(fs.existsSync(path.join(repoRoot, ".worktrees")), false);
 });
 
+test("plan reports sandbox readiness without running validation or requiring Docker to plan", (t) => {
+  const root = createFixtureRepository(t);
+  const run = () => assert.fail("planning must not run a validation command");
+  for (const ready of [false, true]) {
+    const message = ready ? "Local pinned image available" : "Docker daemon unavailable";
+    const workflow = new EosEngineeringWorkflow(() => ({ run, doctor: () => ({ ready, message }) }));
+    const plan = workflow.plan(root, "check keyboard navigation");
+    assert.deepEqual(plan.sandboxReadiness, { ready, message });
+    assert.equal(plan.planStatus, "PLAN_ONLY");
+    assert.equal(plan.executionPerformed, false);
+  }
+  const custom = new EosEngineeringWorkflow(() => ({ run }));
+  assert.equal(custom.plan(root, "inspect a custom backend").sandboxReadiness.ready, null);
+  const unavailable = new EosEngineeringWorkflow(() => {
+    throw new Error("Diagnostic unavailable");
+  });
+  assert.deepEqual(unavailable.plan(root, "prepare offline").sandboxReadiness, {
+    ready: null,
+    message: "Diagnostic unavailable",
+  });
+  assert.equal(git(root, ["status", "--porcelain"]), "");
+  assert.equal(fs.existsSync(path.join(root, ".eos")), false);
+});
+
 test("flow plans a standalone homepage separately from its Python browser tests", (t) => {
   const root = createFixtureRepository(t);
   fs.unlinkSync(path.join(root, "package.json"));

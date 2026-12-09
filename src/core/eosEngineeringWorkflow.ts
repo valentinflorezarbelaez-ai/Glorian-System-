@@ -64,10 +64,15 @@ function computeRecordDigest(record: WorkflowRecord): string {
   return crypto.createHash("sha256").update(JSON.stringify(canonical)).digest("hex");
 }
 
+type WorkflowSandbox = Pick<EosContainerSandbox, "run"> & {
+  doctor?: () => Pick<ReturnType<EosContainerSandbox["doctor"]>, "ready" | "message">;
+};
+
 export interface EngineeringWorkflowPlan {
   readonly task: string;
   readonly audit: PolyglotAuditReport;
   readonly planStatus: "PLAN_ONLY";
+  readonly sandboxReadiness: { readonly ready: boolean | null; readonly message: string };
   readonly suggestedStack: string;
   readonly detectedStack: string;
   readonly templateInventorySummary: string;
@@ -153,13 +158,20 @@ function getCleanGitEnv(): NodeJS.ProcessEnv {
 }
 
 export class EosEngineeringWorkflow {
-  private readonly sandboxFactory: (repoRoot: string) => Pick<EosContainerSandbox, "run">;
+  private readonly sandboxFactory: (repoRoot: string) => WorkflowSandbox;
 
-  constructor(
-    sandboxFactory: (repoRoot: string) => Pick<EosContainerSandbox, "run"> = (repoRoot) =>
-      new EosContainerSandbox(repoRoot),
-  ) {
+  constructor(sandboxFactory: (repoRoot: string) => WorkflowSandbox = (repoRoot) => new EosContainerSandbox(repoRoot)) {
     this.sandboxFactory = sandboxFactory;
+  }
+
+  private checkSandbox(repoRoot: string): EngineeringWorkflowPlan["sandboxReadiness"] {
+    try {
+      const report = this.sandboxFactory(repoRoot).doctor?.();
+      if (report) return { ready: report.ready, message: report.message };
+      return { ready: null, message: "El proveedor de validación no ofrece diagnóstico." };
+    } catch (error) {
+      return { ready: null, message: error instanceof Error ? error.message : String(error) };
+    }
   }
 
   private resolveGitRoot(targetPath: string): string {
@@ -382,6 +394,7 @@ export class EosEngineeringWorkflow {
       task,
       audit,
       planStatus: "PLAN_ONLY",
+      sandboxReadiness: this.checkSandbox(repoRoot),
       suggestedStack: honk?.stack ?? "html",
       detectedStack: `${audit.fingerprint.primaryLanguage} / ${audit.fingerprint.packageManager} / ${audit.fingerprint.testFramework}`,
       templateInventorySummary: honk?.fileInventorySummary ?? "Static homepage detected; 0 template paths proposed.",

@@ -89,6 +89,8 @@ flowchart LR
 
 ### Step-by-Step Workflow Commands
 
+`flow plan` and `flow start` report whether the local Docker engine and pinned image are ready for `flow validate`. You can plan and start work while Docker is unavailable. After configuring it, run `node bin/eos.mjs sandbox doctor` to check again.
+
 ```sh
 # 1. Inspect and plan (read-only)
 node bin/eos.mjs flow inspect "<repo-path>"

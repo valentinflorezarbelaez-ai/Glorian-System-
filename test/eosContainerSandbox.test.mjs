@@ -205,6 +205,11 @@ test("BDD-SANDBOX-FAULT-002: doctor and run enforce engine security policies, im
   // 1. Doctor readiness & negative security probes
   const readySb = new EosContainerSandbox(repoRoot, { runDockerSync: makeDockerSyncMock() });
   assert.equal(readySb.doctor().ready, true);
+  const wrongImage = new EosContainerSandbox(repoRoot, {
+    runDockerSync: makeDockerSyncMock({ repoDigests: [`node@sha256:${"b".repeat(64)}`] }),
+  }).doctor();
+  assert.equal(wrongImage.ready, false);
+  assert.match(wrongImage.message, /digest is not present/);
 
   assert.match(
     new EosContainerSandbox(repoRoot, { runDockerSync: makeDockerSyncMock({ osType: "windows" }) }).doctor().message,
@@ -244,12 +249,19 @@ test("BDD-SANDBOX-FAULT-002: doctor and run enforce engine security policies, im
       .message,
     /unsupported resource limits/,
   );
-  assert.match(
-    new EosContainerSandbox(repoRoot, {
-      runDockerSync: makeDockerSyncMock({ host: "tcp://10.0.0.5:2375" }),
-    }).doctor().message,
-    /Remote Docker contexts/,
-  );
+  const remoteCalls = [];
+  const remoteContext = makeDockerSyncMock({ host: "tcp://10.0.0.5:2375" });
+  const remote = new EosContainerSandbox(repoRoot, {
+    runDockerSync: (args) => {
+      remoteCalls.push(args.slice(0, 2));
+      return remoteContext(args);
+    },
+  }).doctor();
+  assert.match(remote.message, /Remote Docker contexts/);
+  assert.deepEqual(remoteCalls, [
+    ["context", "show"],
+    ["context", "inspect"],
+  ]);
   process.env.EOS_SANDBOX_IMAGE = "node:latest";
   assert.match(readySb.doctor().message, /immutable repository@sha256/);
   delete process.env.EOS_SANDBOX_IMAGE;

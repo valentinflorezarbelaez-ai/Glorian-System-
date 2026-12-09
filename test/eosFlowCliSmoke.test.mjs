@@ -27,7 +27,7 @@ function git(directory, args) {
   }).trim();
 }
 
-test("flow inspect CLI handles a repository path with spaces without writing to the target", (t) => {
+test("flow inspect and plan CLI handle a repository path with spaces without writing to the target", (t) => {
   const temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), "eos-flow-cli-smoke-"));
   t.after(() => fs.rmSync(temporaryRoot, { recursive: true, force: true, maxRetries: 3, retryDelay: 50 }));
   const repoRoot = path.join(temporaryRoot, "sample repository with spaces");
@@ -50,6 +50,17 @@ test("flow inspect CLI handles a repository path with spaces without writing to 
   assert.match(output, /Rama \/ HEAD\s+: main \/ [0-9a-f]{12}/);
   assert.match(output, /Archivos sin commit:\s+0/);
   assert.match(output, /Preparación prod\.\s+: No evaluada/);
+  const env = { ...process.env };
+  delete env.EOS_SANDBOX_IMAGE;
+  const plan = execFileSync(process.execPath, [cliPath, "flow", "plan", repoRoot, "check the homepage"], {
+    cwd: temporaryRoot,
+    env,
+    encoding: "utf8",
+  });
+  assert.match(plan, /PLAN_ONLY/);
+  assert.match(plan, /Entorno de flow validate: PENDIENTE/);
+  assert.match(plan, /EOS_SANDBOX_IMAGE/);
+  assert.match(plan, /node bin\/eos\.mjs sandbox doctor/);
   assert.equal(git(repoRoot, ["rev-parse", "HEAD"]), originalHead);
   assert.equal(git(repoRoot, ["status", "--porcelain", "--untracked-files=all"]), originalStatus);
   assert.equal(fs.existsSync(path.join(repoRoot, ".eos")), false);
