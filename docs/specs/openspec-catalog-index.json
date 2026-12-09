@@ -1,8 +1,8 @@
 {
   "timestampIso": "2025-10-09T19:43:37.266Z",
   "totalSpecs": 379,
-  "catalogSha256": "69268b898d30f55d01eed46920b0dfefd559837b78d8f2a3da7d458282abed0c",
-  "freezePinBoundSha": "39459510",
+  "catalogSha256": "51f29f5838af9aed3a6e4d224984bb6e1252678e3fc55e50fb75eb9a95865643",
+  "freezePinBoundSha": "0eb19d1",
   "specs": [
     {
       "id": "SPEC-001",
@@ -1964,7 +1964,7 @@
       "frCount": 5,
       "bddCount": 5,
       "file": "openspec/specs/SPEC-218-SPARSE-MERKLE-TREE.md",
-      "sha256": "d5200be7689b375f7a99b45c49af27961023bf67ea49a10fab4333767217073e"
+      "sha256": "034770787acac5413e3f19996d318c0f7027f9eda4f3d185807a380a812386c7"
     },
     {
       "id": "SPEC-219",
