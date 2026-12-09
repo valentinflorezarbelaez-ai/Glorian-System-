@@ -15,6 +15,7 @@ import os from "node:os";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
 import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
 import { scanArchitecture } from "../src/core/eosArchitectureGuard.ts";
 import { EosContainerSandbox } from "../src/core/eosContainerSandbox.ts";
 import { EosEngineeringWorkflow } from "../src/core/eosEngineeringWorkflow.ts";
@@ -250,6 +251,9 @@ export async function runExternalFleetPilot(options = {}) {
   if (dockerRepo && options.writeReceipt && !options.receiptPath) {
     throw new Error("Choose a separate receiptPath for a single-repository pilot.");
   }
+  const receiptPath = options.writeReceipt ? options.receiptPath || DEFAULT_PILOT_RECEIPT_PATH : null;
+  if (options.dryRun === true) return { mode: "DRY_RUN", targets, plannedReceiptPath: receiptPath };
+  if (options.dryRun !== undefined && options.dryRun !== false) throw new TypeError("dryRun must be a boolean.");
   const doctorReport = options.doctorOverride || new EosContainerSandbox().doctor();
   if (dockerRepo && !doctorReport.ready) {
     throw new Error(`Docker is required for this pilot: ${doctorReport.message}`);
@@ -289,48 +293,76 @@ export async function runExternalFleetPilot(options = {}) {
     repositories: results,
   };
 
-  if (options.writeReceipt) {
-    const outPath = options.receiptPath || DEFAULT_PILOT_RECEIPT_PATH;
-    fs.mkdirSync(path.dirname(outPath), { recursive: true });
-    fs.writeFileSync(outPath, JSON.stringify(receipt, null, 2) + "\n", "utf8");
+  if (receiptPath) {
+    fs.mkdirSync(path.dirname(receiptPath), { recursive: true });
+    fs.writeFileSync(receiptPath, JSON.stringify(receipt, null, 2) + "\n", "utf8");
   }
   return receipt;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(__filename)) {
-  const args = process.argv.slice(2);
-  const dockerRepoMode = args.includes("--docker-repo");
-  if (dockerRepoMode && (args.length !== 2 || args[0] !== "--docker-repo" || !args[1] || args[1].startsWith("--"))) {
-    console.error("Usage: node scripts/run-external-fleet-pilot.mjs --docker-repo <local-repository>");
-    process.exit(2);
+async function main(args) {
+  const usage =
+    "Usage: node scripts/run-external-fleet-pilot.mjs [--live-fleet [--write-receipt] | --docker-repo <local-repository>] [--dry-run]";
+  if (args.length === 0 || (args.length === 1 && ["--help", "-h"].includes(args[0]))) {
+    console.log(usage);
+    return;
   }
-  if (!dockerRepoMode && !args.includes("--live-fleet") && !args.includes("--dry-run")) {
-    console.log(
-      "Usage: node scripts/run-external-fleet-pilot.mjs --live-fleet [--write-receipt] | --docker-repo <local-repository>",
-    );
-    process.exit(0);
-  }
-  let receipt;
+  let options;
   try {
-    receipt = await runExternalFleetPilot(
-      dockerRepoMode ? { dockerRepo: args[1] } : { writeReceipt: args.includes("--write-receipt") },
-    );
+    const { values } = parseArgs({
+      args,
+      options: {
+        "docker-repo": { type: "string", multiple: true },
+        "dry-run": { type: "boolean" },
+        "live-fleet": { type: "boolean" },
+        "write-receipt": { type: "boolean" },
+      },
+    });
+    const repos = values["docker-repo"];
+    if (repos && (repos.length !== 1 || !repos[0].trim() || values["live-fleet"] || values["write-receipt"])) {
+      throw new Error("--docker-repo takes one local path and can be combined only with --dry-run.");
+    }
+    if (!repos && !values["live-fleet"] && !values["dry-run"]) {
+      throw new Error("Select --live-fleet to execute the fleet pilot or --dry-run to preview it.");
+    }
+    options = { dockerRepo: repos?.[0], dryRun: values["dry-run"], writeReceipt: values["write-receipt"] };
   } catch (error) {
-    console.error(error instanceof Error ? error.message : String(error));
-    process.exit(1);
+    console.error(error.message);
+    console.error(usage);
+    process.exitCode = 2;
+    return;
+  }
+  const result = await runExternalFleetPilot(options);
+  if (result.mode === "DRY_RUN") {
+    console.log("DRY_RUN — pilot preview");
+    for (const target of result.targets) console.log(` - ${target.name}: ${target.cloneSource}`);
+    console.log(
+      "Planned steps: clone, inspect, plan, check architecture, start, commit, validate, review, check approval, apply, revert, close.",
+    );
+    if (result.plannedReceiptPath) console.log(`Planned receipt destination: ${result.plannedReceiptPath}`);
+    return;
   }
   console.log("=== GLORIAN EXTERNAL FLEET LIFECYCLE PILOT ===");
-  console.log(`Backend : ${receipt.environment.validationBackend}`);
+  console.log(`Backend : ${result.environment.validationBackend}`);
   console.log(
-    `Summary : ${receipt.summary.lifecyclePassCount}/${receipt.summary.repositoriesTested} PASS | tamper=${receipt.summary.tamperRejectionsVerified} | revert=${receipt.summary.reversibilityPassCount}`,
+    `Summary : ${result.summary.lifecyclePassCount}/${result.summary.repositoriesTested} PASS | tamper=${result.summary.tamperRejectionsVerified} | revert=${result.summary.reversibilityPassCount}`,
   );
-  for (const repo of receipt.repositories) {
+  for (const repo of result.repositories) {
     console.log(
       ` - ${repo.id}: passed=${repo.passed} stack="${repo.detectedStack}" guardFiles=${repo.guardMetrics.scannedFilesCount} totalMs=${repo.timingsMs.total}`,
     );
     if (repo.sandboxReceiptPath) console.log(`   Sandbox receipt: ${repo.sandboxReceiptPath}`);
   }
-  if (receipt.summary.lifecyclePassCount !== receipt.summary.repositoriesTested) {
-    process.exit(1);
+  if (result.summary.lifecyclePassCount !== result.summary.repositoriesTested) {
+    process.exitCode = 1;
+  }
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
+  try {
+    await main(process.argv.slice(2));
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exitCode = 1;
   }
 }

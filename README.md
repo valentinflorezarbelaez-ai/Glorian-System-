@@ -125,6 +125,8 @@ node bin/eos.mjs flow close "<repo-path>" <workflow-id>
 
 ### Empirical External Fleet Lifecycle Benchmark (`SPEC-124`)
 
+Preview the pilot with `node scripts/run-external-fleet-pilot.mjs --dry-run`. It lists the repositories and planned steps. You can also append `--dry-run` to a fleet or local Docker pilot command to see its targets before execution.
+
 Executed across 3 external fleet repositories cloned ephemerally into `os.tmpdir()` (`node scripts/run-external-fleet-pilot.mjs --live-fleet --write-receipt`, receipt at [`docs/evidence/EXTERNAL_FLEET_PILOT_RECEIPT.json`](docs/evidence/EXTERNAL_FLEET_PILOT_RECEIPT.json)) with zero writes to sibling checkouts:
 
 | Repository              | Stack Detected            | Guard Files / Cycles                     | Tamper Reject & Revert | Total Time     |

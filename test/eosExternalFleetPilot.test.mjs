@@ -13,7 +13,13 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { EosContainerSandbox } from "../src/core/eosContainerSandbox.ts";
-import { runExternalFleetPilot } from "../scripts/run-external-fleet-pilot.mjs";
+import {
+  DEFAULT_PILOT_RECEIPT_PATH,
+  getDefaultFleetTargets,
+  runExternalFleetPilot,
+} from "../scripts/run-external-fleet-pilot.mjs";
+
+const pilotScript = fileURLToPath(new URL("../scripts/run-external-fleet-pilot.mjs", import.meta.url));
 
 function createTempRepo(parentDir, name, files) {
   const repoDir = path.join(parentDir, name);
@@ -81,10 +87,9 @@ test("BDD-1201: runExternalFleetPilot exercises full lifecycle, tamper rejection
 });
 
 test("local Docker pilot reports missing prerequisites before cloning and rejects ambiguous CLI arguments", () => {
-  const entry = fileURLToPath(new URL("../scripts/run-external-fleet-pilot.mjs", import.meta.url));
   const env = { ...process.env };
   delete env.EOS_SANDBOX_IMAGE;
-  const run = (...args) => spawnSync(process.execPath, [entry, ...args], { encoding: "utf8", env });
+  const run = (...args) => spawnSync(process.execPath, [pilotScript, ...args], { encoding: "utf8", env });
   const absent = run("--docker-repo", "unused path with spaces");
   assert.equal(absent.status, 1);
   assert.match(absent.stderr, /Docker is required.*EOS_SANDBOX_IMAGE/);
@@ -126,4 +131,61 @@ test("local Docker pilot requests the image's Node executable and requires a san
   assert.equal(execFileSync("git", ["status", "--porcelain"], { cwd: dockerRepo, encoding: "utf8" }), "");
   assert.equal(fs.existsSync(path.join(dockerRepo, ".eos")), false);
   assert.equal(fs.existsSync(path.join(dockerRepo, ".worktrees")), false);
+});
+
+test("pilot CLI previews fleet and local targets with filesystem writes and child processes disabled", () => {
+  const preview = (...args) => {
+    const result = spawnSync(process.execPath, ["--permission", "--allow-fs-read=*", pilotScript, ...args], {
+      encoding: "utf8",
+    });
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /DRY_RUN/);
+    assert.doesNotMatch(result.stdout, /\bPASS\b|Sandbox receipt:/);
+    return result.stdout;
+  };
+  const fleet = preview("--dry-run");
+  for (const target of getDefaultFleetTargets()) assert.ok(fleet.includes(target.cloneSource));
+  const withReceipt = preview("--live-fleet", "--write-receipt", "--dry-run");
+  assert.ok(withReceipt.includes(DEFAULT_PILOT_RECEIPT_PATH));
+  const localRepo = path.join(os.tmpdir(), "preview only", "PTG");
+  const local = preview("--dry-run", "--docker-repo", localRepo);
+  assert.ok(local.includes(localRepo));
+  assert.doesNotMatch(local, /Trading Family Office/);
+});
+
+test("programmatic dry run returns the configured targets before inspecting Docker or writing evidence", async (t) => {
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), "glorian-preview-"));
+  t.after(() => fs.rmSync(temp, { recursive: true, force: true }));
+  const receiptPath = path.join(temp, "receipt.json");
+  fs.writeFileSync(receiptPath, "prior receipt");
+  const targets = [{ id: "fixture", name: "Preview fixture", cloneSource: path.join(temp, "source") }];
+  t.mock.method(EosContainerSandbox.prototype, "doctor", () =>
+    assert.fail("a preview must return before Docker discovery"),
+  );
+  const preview = await runExternalFleetPilot({
+    dryRun: true,
+    targets,
+    writeReceipt: true,
+    receiptPath,
+  });
+  assert.equal(preview.mode, "DRY_RUN");
+  assert.deepEqual(preview.targets, targets);
+  assert.equal(preview.plannedReceiptPath, receiptPath);
+  assert.equal(fs.readFileSync(receiptPath, "utf8"), "prior receipt");
+});
+
+test("pilot CLI rejects conflicting or unknown execution flags before running", () => {
+  for (const args of [
+    ["--live-fleet", "--dryrun"],
+    ["--write-receipt"],
+    ["--dry-run", "--live-fleet", "--docker-repo", "."],
+    ["--docker-repo", ".", "--docker-repo", "elsewhere"],
+    ["--dry-run", "unexpected"],
+  ]) {
+    const result = spawnSync(process.execPath, ["--permission", "--allow-fs-read=*", pilotScript, ...args], {
+      encoding: "utf8",
+    });
+    assert.equal(result.status, 2, result.stderr);
+    assert.match(result.stderr, /Usage:/);
+  }
 });
