@@ -7,6 +7,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
+import { safeReadUtf8 } from "./eosEnterpriseWorkspaceGovernor.types.ts";
 import {
   buildPillar,
   isPathWithin,
@@ -40,6 +41,26 @@ export type {
   ScaffoldedFile,
   ElevateResult,
 } from "./eosUniversalProjectAdapter.types.ts";
+
+// Only propose discovery in directories where we saw a discoverable unittest case.
+function staticUnittestCommands(baseDir: string, files: readonly string[]): string[] {
+  const candidates = files.filter((file) => /^(?:tests?\/)?test[^/]*\.py$/.test(file));
+  const directories = new Set<string>();
+  for (const file of candidates.slice(0, 32)) {
+    const directory = path.posix.dirname(file);
+    if (directories.has(directory)) continue;
+    const source = safeReadUtf8(path.join(baseDir, file), 64 * 1024);
+    if (
+      source &&
+      /^(?:import\s+unittest\b|from\s+unittest\s+import\b)/m.test(source) &&
+      /^\s*class\s+\w+\([^)]*\bTestCase\b/m.test(source) &&
+      /^\s+(?:async\s+)?def\s+test\w*\s*\(/m.test(source)
+    ) {
+      directories.add(directory);
+    }
+  }
+  return [...directories].sort().map((dir) => `python -m unittest discover -s ${dir}`);
+}
 
 export class EosUniversalProjectAdapter {
   private readonly rootDir: string;
@@ -187,7 +208,9 @@ export class EosUniversalProjectAdapter {
 
     // 2. CI Workflow (.github/workflows/ci.yml)
     const ciPath = path.join(resolvedPath, ".github", "workflows", "ci.yml");
-    if (!fs.existsSync(ciPath)) {
+    const canScaffoldCi =
+      audit.fingerprint.primaryLanguage !== "html" || Boolean(audit.fingerprint.detectedTestCommands?.length);
+    if (!fs.existsSync(ciPath) && canScaffoldCi) {
       filesToScaffold.push({
         path: ".github/workflows/ci.yml",
         description: `GitHub Actions CI Gate tailored for ${audit.fingerprint.primaryLanguage}`,
@@ -315,6 +338,19 @@ export class EosUniversalProjectAdapter {
     if (hasComposer) languages.push("php");
     if (hasMix) languages.push("elixir");
 
+    // A root homepage may use Python for browser tests without being a Python application.
+    const isStaticSite =
+      files.includes("index.html") &&
+      fs.lstatSync(path.join(baseDir, "index.html"), { throwIfNoEntry: false })?.isFile() &&
+      !hasPyProject &&
+      !languages.some((language) => language !== "python") &&
+      files.filter((file) => file.endsWith(".py")).every((file) => /^(?:tests?\/|test[^/]*\.py$)/.test(file));
+    if (isStaticSite) {
+      languages.unshift("html");
+      if (files.some((file) => /\.m?js$/i.test(file))) languages.push("javascript");
+    }
+    const detectedTestCommands = isStaticSite ? staticUnittestCommands(baseDir, files) : [];
+
     const primaryLanguage: PolyglotLanguage = languages.length > 0 ? languages[0] : "unknown";
 
     // Package Managers
@@ -348,7 +384,8 @@ export class EosUniversalProjectAdapter {
       }
     }
     if (testFramework === "none") {
-      if (primaryLanguage === "go") testFramework = "go_test";
+      if (detectedTestCommands.length > 0) testFramework = "unittest";
+      else if (primaryLanguage === "go") testFramework = "go_test";
       else if (primaryLanguage === "rust") testFramework = "cargo_test";
       else if (primaryLanguage === "python") testFramework = "pytest";
       else if (primaryLanguage === "flutter_dart") testFramework = "flutter_test";
@@ -398,6 +435,7 @@ export class EosUniversalProjectAdapter {
       languagesDetected: languages,
       packageManager: pkgMgr,
       testFramework,
+      ...(detectedTestCommands.length > 0 ? { detectedTestCommands } : {}),
       containerization: container,
       ciCd,
       hasAgentScaffolding,
@@ -575,7 +613,8 @@ export class EosUniversalProjectAdapter {
 
   private synthesizeCiWorkflow(name: string, fp: PolyglotFingerprint): string {
     let testCommand = "npm test";
-    if (fp.primaryLanguage === "go") testCommand = "go test -race -v ./...";
+    if (fp.detectedTestCommands?.length) testCommand = fp.detectedTestCommands.join(" && ");
+    else if (fp.primaryLanguage === "go") testCommand = "go test -race -v ./...";
     else if (fp.primaryLanguage === "rust") testCommand = "cargo test --verbose";
     else if (fp.primaryLanguage === "python") testCommand = "pytest --maxfail=1 --disable-warnings";
     else if (fp.primaryLanguage === "flutter_dart") testCommand = "flutter test";

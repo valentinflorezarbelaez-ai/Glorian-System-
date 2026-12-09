@@ -304,6 +304,7 @@ export class EosEngineeringWorkflow {
   }
 
   private candidateValidationCommands(repoRoot: string, audit: PolyglotAuditReport): string[] {
+    if (audit.fingerprint.detectedTestCommands?.length) return [...audit.fingerprint.detectedTestCommands];
     const scripts: Record<string, unknown> = {};
     const packageJsonPath = path.join(repoRoot, "package.json");
     try {
@@ -367,20 +368,23 @@ export class EosEngineeringWorkflow {
     }
     const repoRoot = this.resolveGitRoot(targetPath);
     const audit = new EosUniversalProjectAdapter(repoRoot).audit(repoRoot);
-    const honk = new EosSpotifyAgenticFactory(repoRoot).dispatchHonk({
-      taskName: task,
-      repoPath: ".",
-      specDescription: task,
-      dryRun: true,
-    });
+    const honk =
+      audit.fingerprint.primaryLanguage === "html"
+        ? null
+        : new EosSpotifyAgenticFactory(repoRoot).dispatchHonk({
+            taskName: task,
+            repoPath: ".",
+            specDescription: task,
+            dryRun: true,
+          });
     const candidateValidationCommands = this.candidateValidationCommands(repoRoot, audit);
     return {
       task,
       audit,
       planStatus: "PLAN_ONLY",
-      suggestedStack: honk.stack,
+      suggestedStack: honk?.stack ?? "html",
       detectedStack: `${audit.fingerprint.primaryLanguage} / ${audit.fingerprint.packageManager} / ${audit.fingerprint.testFramework}`,
-      templateInventorySummary: honk.fileInventorySummary,
+      templateInventorySummary: honk?.fileInventorySummary ?? "Static homepage detected; 0 template paths proposed.",
       candidateValidationCommands,
       proposedSteps: [
         "Acordar criterios de aceptación observables para la tarea indicada.",
