@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:c303876a-2055-53b8-80b5-87374751c9e0",
+  "serialNumber": "urn:uuid:8a0cec42-41ef-5fcb-a5fa-6e33148fad71",
   "version": 1,
   "metadata": {
-    "timestamp": "2023-08-30T22:06:34.000Z",
+    "timestamp": "2023-05-20T17:52:02.000Z",
     "component": {
       "type": "application",
       "name": "glorian-system",
@@ -25,7 +25,7 @@
       },
       {
         "name": "Node.js",
-        "version": "v22.23.4"
+        "version": "v24.22.3"
       }
     ],
     "runtimeDependenciesCount": 0
@@ -1625,7 +1625,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "d0570854027d0943b11bd3badcbec3935d9af3c0481c4bba323ed5b249e34392"
+          "content": "965ad32eb2509fcf5ff948de2dea63cf01a523a710bf813130cb54f21b1e78fb"
         }
       ],
       "description": "Glorian System pure Layer-0 kernel module: eosContainerSandbox.ts"
@@ -2509,7 +2509,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "ee7ceaad6929a7f1ceab7cbec85e97c382afa6387d7023a18f32c8d6a18f1100"
+          "content": "9b16fb431ba7abbec8033ec824bb94833901dbfbf6503907d637f0adbd2eb2ef"
         }
       ],
       "description": "Glorian System pure Layer-0 kernel module: eosEngineeringWorkflow.ts"
@@ -7618,7 +7618,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "61ea5798ef46eb968766da444c91fa39e8a0a1e6ce9263505aa85544f986c2ff"
+          "content": "a6bca013769ed8e9d610478b5e00db67625d3d852393ba41d3efa9da8c1d8bdd"
         }
       ],
       "description": "Glorian System pure Layer-0 kernel module: eosUniversalProjectAdapter.ts"
@@ -7631,7 +7631,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "d8abcefc9f5b815a4ea0433b5a3d08fd676e4a903e5486ec0c0927dc9966852d"
+          "content": "afc42a95429a3126f343d38a5b540bba6dcb3eb1217b33d63005707039b464c3"
         }
       ],
       "description": "Glorian System pure Layer-0 kernel module: eosUniversalProjectAdapter.types.ts"
@@ -8352,5 +8352,5 @@
       "description": "Glorian System root entrypoint: index.html"
     }
   ],
-  "sha256Receipt": "a58bc4a44b58008205988fa2b8d3c98e2cc571b93c646076baec729ac76dc741"
+  "sha256Receipt": "2eed33645143bed7e84890a4e585271a453e063fb3dd13f6fc78c96e023cc327"
 }
