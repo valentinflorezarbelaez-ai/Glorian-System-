@@ -371,7 +371,8 @@
   "author": "Valentín Flórez Arbeláez",
   "license": "MIT",
   "overrides": {
-    "minimatch": "^11.0.1"
+    "cross-spawn": "^7.1.0",
+    "minimatch": "^11.0.10"
   },
   "optionalDependencies": {
     "@typescript/typescript-linux-x64": "7.0.2"

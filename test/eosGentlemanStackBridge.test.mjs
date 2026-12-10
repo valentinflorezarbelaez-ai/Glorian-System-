@@ -32,7 +32,9 @@ describe("SPEC-155: EosGentlemanStackBridge Co-Governance Protocol", () => {
     assert.equal(EosGentlemanStackBridge.EXTERNAL_CANON.pinMatrix.agentTeamsLite.archived, true);
 
     const tmpEmpty = fs.mkdtempSync(path.join(os.tmpdir(), "eos-bridge-install-hint-"));
+    const prevPath = process.env.PATH;
     try {
+      process.env.PATH = "";
       const report = EosGentlemanStackBridge.auditStack(tmpEmpty, tmpEmpty, tmpEmpty);
       const gentle = report.pillars.find((p) => p.id === "GENTLE_AI_CLI");
       assert.ok(gentle);
@@ -46,6 +48,8 @@ describe("SPEC-155: EosGentlemanStackBridge Co-Governance Protocol", () => {
         true,
       );
     } finally {
+      if (prevPath === undefined) delete process.env.PATH;
+      else process.env.PATH = prevPath;
       try {
         fs.rmSync(tmpEmpty, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
       } catch {

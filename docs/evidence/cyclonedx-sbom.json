@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:703fb68a-7de6-4c9b-a39f-06db703264a8",
+  "serialNumber": "urn:uuid:d732ac6e-8721-4f54-b585-30bee77b2f09",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-01T03:20:49.218Z",
+    "timestamp": "2026-12-10T17:09:49.605Z",
     "tools": [
       {
         "vendor": "Glorian",
@@ -20,48 +20,6 @@
     }
   },
   "components": [
-    {
-      "type": "library",
-      "name": "glorian:EosAin",
-      "version": "1.0.0",
-      "bom_ref": "pkg:npm/glorian/EosAin@1.0.0",
-      "description": "Layer-0 module EosAin.ts",
-      "purl": "pkg:npm/glorian/EosAin@1.0.0",
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "df7f97a4fdb0aa39d2322ccd8b6a15b0015780cdff44638fadc55eebf58ce02d"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "glorian:EosAstral",
-      "version": "1.0.0",
-      "bom_ref": "pkg:npm/glorian/EosAstral@1.0.0",
-      "description": "Layer-0 module EosAstral.ts",
-      "purl": "pkg:npm/glorian/EosAstral@1.0.0",
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "2ef7a40a574b7650b6454f3b383b22a371fd5fecb451ad4e64ed1452be81b559"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "glorian:EosElohim",
-      "version": "1.0.0",
-      "bom_ref": "pkg:npm/glorian/EosElohim@1.0.0",
-      "description": "Layer-0 module EosElohim.ts",
-      "purl": "pkg:npm/glorian/EosElohim@1.0.0",
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "8347b87426116b9f3639708928bf34f09c90db7b1c448d41dd510370bae7994f"
-        }
-      ]
-    },
     {
       "type": "library",
       "name": "glorian:AcousticFeatureStore",
@@ -246,48 +204,6 @@
     },
     {
       "type": "library",
-      "name": "glorian:AgentSwarmMicroKernel",
-      "version": "1.0.0",
-      "bom_ref": "pkg:npm/glorian/AgentSwarmMicroKernel@1.0.0",
-      "description": "Layer-0 module eosAgentSwarmMicroKernel.ts",
-      "purl": "pkg:npm/glorian/AgentSwarmMicroKernel@1.0.0",
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "c1d464c62d1f3430f6952ef396966a13805c131c43a0e243a6755db202a3854f"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "glorian:AgentSwarmMicroKernel",
-      "version": "1.0.0",
-      "bom_ref": "pkg:npm/glorian/AgentSwarmMicroKernel@1.0.0",
-      "description": "Layer-0 module eosAgentSwarmMicroKernel.types.ts",
-      "purl": "pkg:npm/glorian/AgentSwarmMicroKernel@1.0.0",
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "d786610d3e9f479ba519af0fd53a0f28706382a7651ee0adff82cc708c864e72"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "glorian:AgentTopologyMesh",
-      "version": "1.0.0",
-      "bom_ref": "pkg:npm/glorian/AgentTopologyMesh@1.0.0",
-      "description": "Layer-0 module eosAgentTopologyMesh.ts",
-      "purl": "pkg:npm/glorian/AgentTopologyMesh@1.0.0",
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "8a64b5b05fa69b0cb2907699b57a3b47b76809e93920d98ed1c5fa815790910b"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "glorian:AgenticContextEngine",
       "version": "1.0.0",
       "bom_ref": "pkg:npm/glorian/AgenticContextEngine@1.0.0",
@@ -386,6 +302,48 @@
     },
     {
       "type": "library",
+      "name": "glorian:AgentSwarmMicroKernel",
+      "version": "1.0.0",
+      "bom_ref": "pkg:npm/glorian/AgentSwarmMicroKernel@1.0.0",
+      "description": "Layer-0 module eosAgentSwarmMicroKernel.ts",
+      "purl": "pkg:npm/glorian/AgentSwarmMicroKernel@1.0.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c1d464c62d1f3430f6952ef396966a13805c131c43a0e243a6755db202a3854f"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "glorian:AgentSwarmMicroKernel",
+      "version": "1.0.0",
+      "bom_ref": "pkg:npm/glorian/AgentSwarmMicroKernel@1.0.0",
+      "description": "Layer-0 module eosAgentSwarmMicroKernel.types.ts",
+      "purl": "pkg:npm/glorian/AgentSwarmMicroKernel@1.0.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d786610d3e9f479ba519af0fd53a0f28706382a7651ee0adff82cc708c864e72"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "glorian:AgentTopologyMesh",
+      "version": "1.0.0",
+      "bom_ref": "pkg:npm/glorian/AgentTopologyMesh@1.0.0",
+      "description": "Layer-0 module eosAgentTopologyMesh.ts",
+      "purl": "pkg:npm/glorian/AgentTopologyMesh@1.0.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8a64b5b05fa69b0cb2907699b57a3b47b76809e93920d98ed1c5fa815790910b"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "glorian:AgiCore",
       "version": "1.0.0",
       "bom_ref": "pkg:npm/glorian/AgiCore@1.0.0",
@@ -409,6 +367,20 @@
         {
           "alg": "SHA-256",
           "content": "17bced89940307e2b83c31b86056b43afebabf565d0d6024f770c682c8d32f3c"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "glorian:EosAin",
+      "version": "1.0.0",
+      "bom_ref": "pkg:npm/glorian/EosAin@1.0.0",
+      "description": "Layer-0 module EosAin.ts",
+      "purl": "pkg:npm/glorian/EosAin@1.0.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "df7f97a4fdb0aa39d2322ccd8b6a15b0015780cdff44638fadc55eebf58ce02d"
         }
       ]
     },
@@ -717,6 +689,20 @@
         {
           "alg": "SHA-256",
           "content": "f5dbac47884677a853a7a392f5a38bfd0c1f67144ea5e811fb0b6d396126bcfe"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "glorian:EosAstral",
+      "version": "1.0.0",
+      "bom_ref": "pkg:npm/glorian/EosAstral@1.0.0",
+      "description": "Layer-0 module EosAstral.ts",
+      "purl": "pkg:npm/glorian/EosAstral@1.0.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2ef7a40a574b7650b6454f3b383b22a371fd5fecb451ad4e64ed1452be81b559"
         }
       ]
     },
@@ -2234,20 +2220,6 @@
     },
     {
       "type": "library",
-      "name": "glorian:DiffPatcher",
-      "version": "1.0.0",
-      "bom_ref": "pkg:npm/glorian/DiffPatcher@1.0.0",
-      "description": "Layer-0 module eosDiffPatcher.ts",
-      "purl": "pkg:npm/glorian/DiffPatcher@1.0.0",
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "3ec026580f863aaa71e8c6b0e832d87802e80307ff51a66b06b989e1ab580184"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "glorian:DifferentialPrivacyAbacGovernorCore",
       "version": "1.0.0",
       "bom_ref": "pkg:npm/glorian/DifferentialPrivacyAbacGovernorCore@1.0.0",
@@ -2271,6 +2243,20 @@
         {
           "alg": "SHA-256",
           "content": "a4bd4dbc8589cf49a7284fca02f0f55f5c608c95e6bf45730da4d669850ffb3f"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "glorian:DiffPatcher",
+      "version": "1.0.0",
+      "bom_ref": "pkg:npm/glorian/DiffPatcher@1.0.0",
+      "description": "Layer-0 module eosDiffPatcher.ts",
+      "purl": "pkg:npm/glorian/DiffPatcher@1.0.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3ec026580f863aaa71e8c6b0e832d87802e80307ff51a66b06b989e1ab580184"
         }
       ]
     },
@@ -2677,6 +2663,20 @@
         {
           "alg": "SHA-256",
           "content": "44c8952f3af34ee72aa108461cddbf7a8578cbb21b3c547e8afcf6e3c8e5d277"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "glorian:EosElohim",
+      "version": "1.0.0",
+      "bom_ref": "pkg:npm/glorian/EosElohim@1.0.0",
+      "description": "Layer-0 module EosElohim.ts",
+      "purl": "pkg:npm/glorian/EosElohim@1.0.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8347b87426116b9f3639708928bf34f09c90db7b1c448d41dd510370bae7994f"
         }
       ]
     },
@@ -3186,20 +3186,6 @@
     },
     {
       "type": "library",
-      "name": "glorian:FleetProductScorecard",
-      "version": "1.0.0",
-      "bom_ref": "pkg:npm/glorian/FleetProductScorecard@1.0.0",
-      "description": "Layer-0 module eosFleetProductScorecard.ts",
-      "purl": "pkg:npm/glorian/FleetProductScorecard@1.0.0",
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "406d987fdda7821640e83de113dd43e60080a8311905b5344c1bf48290e103fd"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "glorian:FleetProductionVerifier",
       "version": "1.0.0",
       "bom_ref": "pkg:npm/glorian/FleetProductionVerifier@1.0.0",
@@ -3209,6 +3195,20 @@
         {
           "alg": "SHA-256",
           "content": "795b2d981d1ae16544a7cb9277b90caaa433d443af3dfdbfdc1887f0b6c2d650"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "glorian:FleetProductScorecard",
+      "version": "1.0.0",
+      "bom_ref": "pkg:npm/glorian/FleetProductScorecard@1.0.0",
+      "description": "Layer-0 module eosFleetProductScorecard.ts",
+      "purl": "pkg:npm/glorian/FleetProductScorecard@1.0.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "406d987fdda7821640e83de113dd43e60080a8311905b5344c1bf48290e103fd"
         }
       ]
     },
@@ -3466,20 +3466,6 @@
     },
     {
       "type": "library",
-      "name": "glorian:GoDaemonIpc",
-      "version": "1.0.0",
-      "bom_ref": "pkg:npm/glorian/GoDaemonIpc@1.0.0",
-      "description": "Layer-0 module eosGoDaemonIpc.ts",
-      "purl": "pkg:npm/glorian/GoDaemonIpc@1.0.0",
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "2af11de16eb46f0bf75c5a7d2626eee6a7a15c67b7dffb7d7dbce51512cfed24"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "glorian:GoalDrivenDevelopmentContract",
       "version": "1.0.0",
       "bom_ref": "pkg:npm/glorian/GoalDrivenDevelopmentContract@1.0.0",
@@ -3531,6 +3517,20 @@
         {
           "alg": "SHA-256",
           "content": "2ea6bf4f7e8466466684036226ada4f42c0c4be17272c059d955b92ae8072b29"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "glorian:GoDaemonIpc",
+      "version": "1.0.0",
+      "bom_ref": "pkg:npm/glorian/GoDaemonIpc@1.0.0",
+      "description": "Layer-0 module eosGoDaemonIpc.ts",
+      "purl": "pkg:npm/glorian/GoDaemonIpc@1.0.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2af11de16eb46f0bf75c5a7d2626eee6a7a15c67b7dffb7d7dbce51512cfed24"
         }
       ]
     },
@@ -3970,34 +3970,6 @@
     },
     {
       "type": "library",
-      "name": "glorian:InTotoSlsaEd25519AttestorCore",
-      "version": "1.0.0",
-      "bom_ref": "pkg:npm/glorian/InTotoSlsaEd25519AttestorCore@1.0.0",
-      "description": "Layer-0 module eosInTotoSlsaEd25519AttestorCore.ts",
-      "purl": "pkg:npm/glorian/InTotoSlsaEd25519AttestorCore@1.0.0",
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "e38eeb5d2ea40e777d962bb44a83daaf2a10c048a4998b1cc3873d05ec7ae3b8"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "glorian:InTotoSlsaEd25519AttestorCore",
-      "version": "1.0.0",
-      "bom_ref": "pkg:npm/glorian/InTotoSlsaEd25519AttestorCore@1.0.0",
-      "description": "Layer-0 module eosInTotoSlsaEd25519AttestorCore.types.ts",
-      "purl": "pkg:npm/glorian/InTotoSlsaEd25519AttestorCore@1.0.0",
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "11a028c2d6a5a4f551c5e7fc1abd4ce5fc13e7d5fd199a81661e50401c4b8739"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "glorian:IncidentSeverityClassifier",
       "version": "1.0.0",
       "bom_ref": "pkg:npm/glorian/IncidentSeverityClassifier@1.0.0",
@@ -4119,6 +4091,34 @@
         {
           "alg": "SHA-256",
           "content": "52a8d07ec3a85f29d3f6b02ad7e65d73e9474b61e2b631a3216e9803b0c6d184"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "glorian:InTotoSlsaEd25519AttestorCore",
+      "version": "1.0.0",
+      "bom_ref": "pkg:npm/glorian/InTotoSlsaEd25519AttestorCore@1.0.0",
+      "description": "Layer-0 module eosInTotoSlsaEd25519AttestorCore.ts",
+      "purl": "pkg:npm/glorian/InTotoSlsaEd25519AttestorCore@1.0.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e38eeb5d2ea40e777d962bb44a83daaf2a10c048a4998b1cc3873d05ec7ae3b8"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "glorian:InTotoSlsaEd25519AttestorCore",
+      "version": "1.0.0",
+      "bom_ref": "pkg:npm/glorian/InTotoSlsaEd25519AttestorCore@1.0.0",
+      "description": "Layer-0 module eosInTotoSlsaEd25519AttestorCore.types.ts",
+      "purl": "pkg:npm/glorian/InTotoSlsaEd25519AttestorCore@1.0.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "11a028c2d6a5a4f551c5e7fc1abd4ce5fc13e7d5fd199a81661e50401c4b8739"
         }
       ]
     },
@@ -5314,34 +5314,6 @@
     },
     {
       "type": "library",
-      "name": "glorian:NeuroSymbolicFleetHealingEngine",
-      "version": "1.0.0",
-      "bom_ref": "pkg:npm/glorian/NeuroSymbolicFleetHealingEngine@1.0.0",
-      "description": "Layer-0 module eosNeuroSymbolicFleetHealingEngine.ts",
-      "purl": "pkg:npm/glorian/NeuroSymbolicFleetHealingEngine@1.0.0",
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "5a0b11cf4943283fa24a4e44f4eec055adc05740daa20e71e4c792bbfa94042c"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "glorian:NeuroSymbolicVerifier",
-      "version": "1.0.0",
-      "bom_ref": "pkg:npm/glorian/NeuroSymbolicVerifier@1.0.0",
-      "description": "Layer-0 module eosNeuroSymbolicVerifier.ts",
-      "purl": "pkg:npm/glorian/NeuroSymbolicVerifier@1.0.0",
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "d6102ab3f613a51ec3fe1dec537985b27c4064fa78f9c59d8220ba02092e7643"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "glorian:NeuromorphicPlanner",
       "version": "1.0.0",
       "bom_ref": "pkg:npm/glorian/NeuromorphicPlanner@1.0.0",
@@ -5365,6 +5337,34 @@
         {
           "alg": "SHA-256",
           "content": "ad34bb3f7526e4cd29e5c9c0807d612600d2c5d19f0f86a1f290986e7cfbdefa"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "glorian:NeuroSymbolicFleetHealingEngine",
+      "version": "1.0.0",
+      "bom_ref": "pkg:npm/glorian/NeuroSymbolicFleetHealingEngine@1.0.0",
+      "description": "Layer-0 module eosNeuroSymbolicFleetHealingEngine.ts",
+      "purl": "pkg:npm/glorian/NeuroSymbolicFleetHealingEngine@1.0.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5a0b11cf4943283fa24a4e44f4eec055adc05740daa20e71e4c792bbfa94042c"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "glorian:NeuroSymbolicVerifier",
+      "version": "1.0.0",
+      "bom_ref": "pkg:npm/glorian/NeuroSymbolicVerifier@1.0.0",
+      "description": "Layer-0 module eosNeuroSymbolicVerifier.ts",
+      "purl": "pkg:npm/glorian/NeuroSymbolicVerifier@1.0.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d6102ab3f613a51ec3fe1dec537985b27c4064fa78f9c59d8220ba02092e7643"
         }
       ]
     },
@@ -6616,20 +6616,6 @@
     },
     {
       "type": "library",
-      "name": "glorian:SLOErrorBudgetGovernor",
-      "version": "1.0.0",
-      "bom_ref": "pkg:npm/glorian/SLOErrorBudgetGovernor@1.0.0",
-      "description": "Layer-0 module eosSLOErrorBudgetGovernor.ts",
-      "purl": "pkg:npm/glorian/SLOErrorBudgetGovernor@1.0.0",
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "8a0725168895a37d2562f8dccff85e4cf47bc4cded3692f65bb4504c2e7c7d6f"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "glorian:SagaOrchestrator",
       "version": "1.0.0",
       "bom_ref": "pkg:npm/glorian/SagaOrchestrator@1.0.0",
@@ -7031,6 +7017,20 @@
         {
           "alg": "SHA-256",
           "content": "c4ca447a96bbc0db9094f843e3b5fc2d2710b753c143404d3fb40928bdd82af1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "glorian:SLOErrorBudgetGovernor",
+      "version": "1.0.0",
+      "bom_ref": "pkg:npm/glorian/SLOErrorBudgetGovernor@1.0.0",
+      "description": "Layer-0 module eosSLOErrorBudgetGovernor.ts",
+      "purl": "pkg:npm/glorian/SLOErrorBudgetGovernor@1.0.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8a0725168895a37d2562f8dccff85e4cf47bc4cded3692f65bb4504c2e7c7d6f"
         }
       ]
     },
@@ -8604,6 +8604,20 @@
     },
     {
       "type": "library",
+      "name": "glorian:WorkerTribunal",
+      "version": "1.0.0",
+      "bom_ref": "pkg:npm/glorian/WorkerTribunal@1.0.0",
+      "description": "Layer-0 module eosWorkerTribunal.ts",
+      "purl": "pkg:npm/glorian/WorkerTribunal@1.0.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "55c2ed04636070171df71d4453e4c361c34f9bffe178b3070d80e14cce56e06c"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "glorian:WorkStealingScheduler",
       "version": "1.0.0",
       "bom_ref": "pkg:npm/glorian/WorkStealingScheduler@1.0.0",
@@ -8627,20 +8641,6 @@
         {
           "alg": "SHA-256",
           "content": "c46111e39aff3126fc3a2b856c88baa99f02dd06eba7a4b967a3d64161134302"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "glorian:WorkerTribunal",
-      "version": "1.0.0",
-      "bom_ref": "pkg:npm/glorian/WorkerTribunal@1.0.0",
-      "description": "Layer-0 module eosWorkerTribunal.ts",
-      "purl": "pkg:npm/glorian/WorkerTribunal@1.0.0",
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "55c2ed04636070171df71d4453e4c361c34f9bffe178b3070d80e14cce56e06c"
         }
       ]
     },
@@ -8940,6 +8940,18 @@
       ]
     },
     {
+      "ref": "pkg:npm/glorian/AgenticContextEngine@1.0.0",
+      "dependsOn": [
+        "pkg:npm/glorian/EvidencePaths@1.0.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/glorian/AgenticSwarmBft@1.0.0",
+      "dependsOn": [
+        "pkg:npm/glorian/EvidencePaths@1.0.0"
+      ]
+    },
+    {
       "ref": "pkg:npm/glorian/AgentSwarmMicroKernel@1.0.0",
       "dependsOn": [
         "pkg:npm/glorian/EvidencePaths@1.0.0"
@@ -8950,18 +8962,6 @@
       "dependsOn": [
         "pkg:npm/glorian/KernelPrimitives@1.0.0",
         "pkg:npm/glorian/DurableSqliteLedger@1.0.0"
-      ]
-    },
-    {
-      "ref": "pkg:npm/glorian/AgenticContextEngine@1.0.0",
-      "dependsOn": [
-        "pkg:npm/glorian/EvidencePaths@1.0.0"
-      ]
-    },
-    {
-      "ref": "pkg:npm/glorian/AgenticSwarmBft@1.0.0",
-      "dependsOn": [
-        "pkg:npm/glorian/EvidencePaths@1.0.0"
       ]
     },
     {
@@ -9660,16 +9660,16 @@
       ]
     },
     {
-      "ref": "pkg:npm/glorian/FleetProductScorecard@1.0.0",
-      "dependsOn": [
-        "pkg:npm/glorian/KernelPrimitives@1.0.0"
-      ]
-    },
-    {
       "ref": "pkg:npm/glorian/FleetProductionVerifier@1.0.0",
       "dependsOn": [
         "pkg:npm/glorian/KernelPrimitives@1.0.0",
         "pkg:npm/glorian/DurableSqliteLedger@1.0.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/glorian/FleetProductScorecard@1.0.0",
+      "dependsOn": [
+        "pkg:npm/glorian/KernelPrimitives@1.0.0"
       ]
     },
     {
@@ -9873,12 +9873,6 @@
       ]
     },
     {
-      "ref": "pkg:npm/glorian/InTotoSlsaEd25519AttestorCore@1.0.0",
-      "dependsOn": [
-        "pkg:npm/glorian/KernelPrimitives@1.0.0"
-      ]
-    },
-    {
       "ref": "pkg:npm/glorian/IncidentSeverityClassifier@1.0.0",
       "dependsOn": [
         "pkg:npm/glorian/KernelPrimitives@1.0.0"
@@ -9901,6 +9895,12 @@
       "dependsOn": [
         "pkg:npm/glorian/KernelPrimitives@1.0.0",
         "pkg:npm/glorian/NumericContractGuards@1.0.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/glorian/InTotoSlsaEd25519AttestorCore@1.0.0",
+      "dependsOn": [
+        "pkg:npm/glorian/KernelPrimitives@1.0.0"
       ]
     },
     {
@@ -10181,6 +10181,12 @@
       ]
     },
     {
+      "ref": "pkg:npm/glorian/NeuromorphicPlanner@1.0.0",
+      "dependsOn": [
+        "pkg:npm/glorian/EvidencePaths@1.0.0"
+      ]
+    },
+    {
       "ref": "pkg:npm/glorian/NeuroSymbolicFleetHealingEngine@1.0.0",
       "dependsOn": [
         "pkg:npm/glorian/KernelPrimitives@1.0.0",
@@ -10193,12 +10199,6 @@
       "ref": "pkg:npm/glorian/NeuroSymbolicVerifier@1.0.0",
       "dependsOn": [
         "pkg:npm/glorian/KernelPrimitives@1.0.0"
-      ]
-    },
-    {
-      "ref": "pkg:npm/glorian/NeuromorphicPlanner@1.0.0",
-      "dependsOn": [
-        "pkg:npm/glorian/EvidencePaths@1.0.0"
       ]
     },
     {
@@ -10456,12 +10456,6 @@
       ]
     },
     {
-      "ref": "pkg:npm/glorian/SLOErrorBudgetGovernor@1.0.0",
-      "dependsOn": [
-        "pkg:npm/glorian/KernelPrimitives@1.0.0"
-      ]
-    },
-    {
       "ref": "pkg:npm/glorian/SagaOrchestrator@1.0.0",
       "dependsOn": [
         "pkg:npm/glorian/KernelPrimitives@1.0.0"
@@ -10572,6 +10566,12 @@
       "ref": "pkg:npm/glorian/SingleExecutableDistributionGovernor@1.0.0",
       "dependsOn": [
         "pkg:npm/glorian/EvidencePaths@1.0.0",
+        "pkg:npm/glorian/KernelPrimitives@1.0.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/glorian/SLOErrorBudgetGovernor@1.0.0",
+      "dependsOn": [
         "pkg:npm/glorian/KernelPrimitives@1.0.0"
       ]
     },
@@ -10943,16 +10943,16 @@
       ]
     },
     {
-      "ref": "pkg:npm/glorian/WorkStealingScheduler@1.0.0",
-      "dependsOn": [
-        "pkg:npm/glorian/EvidencePaths@1.0.0"
-      ]
-    },
-    {
       "ref": "pkg:npm/glorian/WorkerTribunal@1.0.0",
       "dependsOn": [
         "pkg:npm/glorian/AgiTypes@1.0.0",
         "pkg:npm/glorian/KernelPrimitives@1.0.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/glorian/WorkStealingScheduler@1.0.0",
+      "dependsOn": [
+        "pkg:npm/glorian/EvidencePaths@1.0.0"
       ]
     },
     {
