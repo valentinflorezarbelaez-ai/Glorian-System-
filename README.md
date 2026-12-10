@@ -199,7 +199,7 @@ curl -H "Authorization: Bearer $EOS_MCP_HTTP_TOKEN" [http://127.0.0.1:3333/healt
 
 ### Standalone SEA Binaries & GitHub Releases
 
-Every push to `main` builds a Single Executable Application (`SEA`) bundle (`dist/glorian-linux-x64`, detached Ed25519 signature `glorian-linux-x64.sig`, `dist/eos.blob`, CycloneDX SBOMs, in-toto provenance, and `dist/SHA256SUMS.txt`), attests it via `actions/attest-build-provenance`, and publishes the signed bundle to the corresponding GitHub Release (`v<version>`):
+On a successful push to `main`, CI builds and attests the standalone Linux executable, its signature, SBOMs, provenance and checksums. The first successful build for a new package version publishes the bundle to GitHub Releases. Later builds of that version leave the tag and published assets unchanged. To ship a new binary, bump the package version. An existing draft or a tag that points to a different commit needs maintainer review.
 
 ```sh
 # Build standalone SEA release assets + dist/SHA256SUMS.txt locally

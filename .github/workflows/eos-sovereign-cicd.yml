@@ -435,34 +435,6 @@ jobs:
           retention-days: 90
 
       - name: Publish Signed SEA Release Assets to GitHub Releases
-        run: |
-          VERSION=$(node -p "require('./package.json').version")
-          TAG="v${VERSION}"
-          ASSETS=(
-            dist/glorian-linux-x64
-            dist/glorian-linux-x64.sig
-            dist/glorian-linux-x64.provenance.json
-            dist/glorian-linux-x64.sbom.json
-            dist/glorian.blob
-            dist/eos.blob
-            dist/SHA256SUMS.txt
-            docs/evidence/sbom.cdx.json
-            docs/evidence/sbom.l0.cdx.json
-            docs/evidence/provenance.intoto.jsonl
-          )
-          if gh release view "${TAG}" >/dev/null 2>&1; then
-            gh api -X PATCH "repos/${GITHUB_REPOSITORY}/git/refs/tags/${TAG}" \
-              -f sha="${GITHUB_SHA}" -F force=true >/dev/null
-            gh release upload "${TAG}" "${ASSETS[@]}" --clobber
-            gh release edit "${TAG}" \
-              --target "${GITHUB_SHA}" \
-              --title "Glorian System ${TAG} — SLSA-Attested SEA Release" \
-              --notes "SLSA-attested standalone Single Executable Application (SEA) bundle, detached Ed25519 signature, CycloneDX SBOMs, in-toto provenance, and SHA-256 checksums for commit ${GITHUB_SHA}."
-          else
-            gh release create "${TAG}" "${ASSETS[@]}" \
-              --target "${GITHUB_SHA}" \
-              --title "Glorian System ${TAG} — SLSA-Attested SEA Release" \
-              --notes "SLSA-attested standalone Single Executable Application (SEA) bundle, detached Ed25519 signature, CycloneDX SBOMs, in-toto provenance, and SHA-256 checksums for commit ${GITHUB_SHA}."
-          fi
+        run: bash .github/scripts/publish-sea-release.sh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

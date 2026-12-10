@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:8a0cec42-41ef-5fcb-a5fa-6e33148fad71",
+  "serialNumber": "urn:uuid:83a367ff-4359-509c-baca-9606267f20f1",
   "version": 1,
   "metadata": {
-    "timestamp": "2023-05-20T17:52:02.000Z",
+    "timestamp": "2029-12-22T14:58:07.000Z",
     "component": {
       "type": "application",
       "name": "glorian-system",
@@ -8333,7 +8333,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "a3223222f8a32a97d42840f812730ad3c9c5b740c187d79b09703c550a1a5575"
+          "content": "a6ab9262bda634b52b2f52f475751e47ca5b495036c5f1f948afbc4ba56147e2"
         }
       ],
       "description": "Glorian System root entrypoint: package.json"
@@ -8352,5 +8352,5 @@
       "description": "Glorian System root entrypoint: index.html"
     }
   ],
-  "sha256Receipt": "2eed33645143bed7e84890a4e585271a453e063fb3dd13f6fc78c96e023cc327"
+  "sha256Receipt": "f7b443d1f7d20c08386b4a74c33fe7294be690c08452f3f354b681e7887e8f8b"
 }
