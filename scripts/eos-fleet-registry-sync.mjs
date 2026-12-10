@@ -72,6 +72,15 @@ export function discoverGitRepositories(workspaceRoot = DEFAULT_WORKSPACE_ROOT) 
     }
   }
 
+  // Canonical Documents-hosted fleet repositories (explicit allowlist; never scans arbitrary Documents folders)
+  const tradingRepoPath = path.join(workspaceRoot, "Documents", "TRADING-FAMILY-OFFICE-");
+  if (fs.existsSync(path.join(tradingRepoPath, ".git"))) {
+    discovered.push({
+      name: "TRADING-FAMILY-OFFICE-",
+      fullPath: tradingRepoPath,
+    });
+  }
+
   return discovered;
 }
 
@@ -173,6 +182,14 @@ const CANONICAL_FLEET_PROFILES = [
     productionUrl: "https://donaciones-drab.vercel.app",
     type: "philanthropic-portal",
     cicdGateScript: "npm test",
+  },
+  {
+    match: (lower) => lower.includes("trading-family-office"),
+    id: "trading-family-office",
+    name: "Trading Family Office — Aladdin & Vanguard Governance Dashboard",
+    productionUrl: "https://trading-family-office.vercel.app",
+    type: "executive-family-office-app",
+    cicdGateScript: "npm run verify:quant",
   },
 ];
 
@@ -300,6 +317,7 @@ function mergeDiscoveredProject(id, disc, prev = {}) {
     id,
     resolvedLocalDir: disc.dirName,
     remoteUrl: disc.remoteUrl || prev.remoteUrl || "",
+    ...(id === "trading-family-office" && disc.cicdGateScript ? { cicdGateScript: disc.cicdGateScript } : {}),
     currentBranch: disc.currentBranch || "main",
     headCommitSha: disc.headCommitSha || "",
   };

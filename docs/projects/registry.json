@@ -1,6 +1,6 @@
 {
   "version": "11.0.0-autonomous-fleet-registry",
-  "updatedAt": "2026-11-26T18:21:55.349Z",
+  "updatedAt": "2026-12-10T15:18:21.750Z",
   "masterOrchestrator": "EOS System control plane (SPEC-124)",
   "complianceStandard": "EOS_CONSTITUTION_LAW_IV_EXTERNAL_WRITE_BARRIER",
   "totalFleetProjects": 10,
@@ -98,7 +98,7 @@
       "autoShipScript": "git push origin main",
       "ownerApproval": "OWNER_APPROVAL",
       "currentBranch": "main",
-      "headCommitSha": "4272a026da426bde43223344996ebdc4b3638764"
+      "headCommitSha": "f37e3e2ed42a9fdf979fa821ecf59a2962eb9029"
     },
     {
       "id": "donaciones",
@@ -135,7 +135,7 @@
       "cicdGateScript": "scripts/verify-cicd-pipeline.mjs",
       "autoShipScript": "scripts/ship-sovereign.mjs",
       "currentBranch": "main",
-      "headCommitSha": "ab682bcfce540dc035fdc1ea4c11dc8a62d7a7f7",
+      "headCommitSha": "de11be77a3004f97c5aeb57ad07ea4b3d4467c5b",
       "ownerApproval": "OWNER_APPROVAL"
     },
     {
@@ -189,12 +189,12 @@
       "specification": "SPECIFICATION_APPROVED",
       "audit": "AUDIT_COMPLETE",
       "authorization": "LEVEL_3_PRODUCTION_AUTHORIZED",
-      "cicdGateScript": "npm run build",
+      "cicdGateScript": "npm run verify:quant",
       "autoShipScript": "git push origin main",
       "ownerApproval": "OWNER_APPROVAL",
       "currentBranch": "main",
-      "headCommitSha": "970927e834ad5a95d3c55a906ac6a284805a9dbb"
+      "headCommitSha": "749d595f9a5e7e1da92db0b04bb88ffe5fc06e2b"
     }
   ],
-  "registrySha256": "81203bffac89f4d8bc9b6898ad20148cdb3966c1e1ffd45ce577173c9991aa0d"
+  "registrySha256": "2cebbd58ad72970daf746cb86fb0d16d88b3d25ec2f665ac0bc2d2ed6d582423"
 }
