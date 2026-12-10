@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
-import { execSync } from "node:child_process";
+import os from "node:os";
+import { execSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -73,3 +74,81 @@ test("BDD-268: Verificación determinista de PR gate y generación de reporte SA
   const computedHash = crypto.createHash("sha256").update(fs.readFileSync(sarifPath, "utf8"), "utf8").digest("hex");
   assert.equal(computedHash.length, 64, "SHA-256 seal must be 64 hexadecimal characters");
 });
+
+test(
+  "SEA publishing preserves existing releases and never moves an existing tag",
+  { skip: process.platform === "win32" },
+  (t) => {
+    const fixture = fs.mkdtempSync(path.join(os.tmpdir(), "glorian-release-"));
+    t.after(() => fs.rmSync(fixture, { recursive: true, force: true }));
+    const log = path.join(fixture, "calls");
+    fs.writeFileSync(path.join(fixture, "package.json"), '{"version":"1.2.3"}');
+    fs.writeFileSync(
+      path.join(fixture, "gh"),
+      `#!/usr/bin/env node
+const args = process.argv.slice(2);
+require("node:fs").appendFileSync(process.env.CALLS, JSON.stringify(args) + "\\n");
+if (args[1] === "graphql") {
+  if (process.env.LOOKUP === "error") process.exit(1);
+  console.log(process.env.LOOKUP);
+} else if (args.includes("POST") && process.env.CLAIM === "error") process.exit(1);
+`,
+      { mode: 0o755 },
+    );
+    const sha = "c".repeat(40);
+    const script = path.join(projectRoot, ".github", "scripts", "publish-sea-release.sh");
+    for (const [lookup, claim, status, expected] of [
+      ["published", "", 0, ["graphql"]],
+      ["draft", "", 1, ["graphql"]],
+      ["f".repeat(40), "", 1, ["graphql"]],
+      ["error", "", 1, ["graphql"]],
+      ["new", "error", 1, ["graphql", "POST"]],
+      ["new", "", 0, ["graphql", "POST", "create"]],
+      [sha, "", 0, ["graphql", "create"]],
+    ]) {
+      fs.writeFileSync(log, "");
+      const run = spawnSync("bash", [script], {
+        cwd: fixture,
+        env: {
+          PATH: fixture + path.delimiter + process.env.PATH,
+          GITHUB_SHA: sha,
+          GITHUB_REPOSITORY: "example/glorian",
+          CALLS: log,
+          LOOKUP: lookup,
+          CLAIM: claim,
+        },
+        encoding: "utf8",
+      });
+      assert.equal(run.status, status, run.error?.message || run.stderr);
+      const calls = fs
+        .readFileSync(log, "utf8")
+        .trim()
+        .split("\n")
+        .map((line) => JSON.parse(line));
+      assert.deepEqual(
+        calls.map((args) => (args[1] === "--method" ? args[2] : args[1])),
+        expected,
+      );
+      for (const args of calls) {
+        if (args.includes("POST")) {
+          assert.deepEqual(args, [
+            "api",
+            "--method",
+            "POST",
+            "repos/example/glorian/git/refs",
+            "-f",
+            "ref=refs/tags/v1.2.3",
+            "-f",
+            "sha=" + sha,
+          ]);
+        }
+        if (args[1] === "create") {
+          assert.equal(args[2], "v1.2.3");
+          assert.ok(args.includes("--verify-tag"));
+          assert.equal(args[args.indexOf("--target") + 1], sha);
+          assert.equal(args.filter((arg) => /^(dist|docs)\//.test(arg)).length, 10);
+        }
+      }
+    }
+  },
+);

@@ -134,6 +134,41 @@ jobs:
       - name: Install locked development toolchain
         run: npm ci --include=dev
 
+      - name: Exercise the local repository pilot in real Docker
+        if: matrix.os == 'ubuntu-latest' && matrix.node == '24'
+        env:
+          EOS_SANDBOX_IMAGE: node:22-bookworm-slim@sha256:de170b39439eb0e5a3444ad7d60b015614a381e10fecae2e30ec9e735122f38d
+        run: |
+          set -euo pipefail
+          docker pull "$EOS_SANDBOX_IMAGE"
+          git init --quiet --initial-branch=main "$RUNNER_TEMP/pilot-fixture"
+          git -C "$RUNNER_TEMP/pilot-fixture" -c user.name=Pilot -c user.email=pilot@example.invalid commit --quiet --allow-empty -m "Initial pilot fixture"
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          import path from 'node:path';
+          import { runExternalFleetPilot } from './scripts/run-external-fleet-pilot.mjs';
+          const tmp = process.env.RUNNER_TEMP;
+          const report = await runExternalFleetPilot({ dockerRepo: path.join(tmp, 'pilot-fixture') });
+          assert.equal(report.summary.lifecyclePassCount, 1);
+          assert.equal(report.environment.validationBackend, 'DOCKER_ENGINE');
+          const source = report.repositories[0].sandboxReceiptPath;
+          const receipt = JSON.parse(fs.readFileSync(source, 'utf8'));
+          assert.equal(receipt.status, 'COMPLETED');
+          assert.equal(receipt.image, process.env.EOS_SANDBOX_IMAGE);
+          assert.equal(receipt.exitCode, 0);
+          fs.copyFileSync(source, path.join(tmp, 'pilot-sandbox-receipt.json'));
+          NODE
+
+      - name: Save Docker pilot receipt
+        if: matrix.os == 'ubuntu-latest' && matrix.node == '24'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: glorian-docker-pilot-receipt
+          path: ${{ runner.temp }}/pilot-sandbox-receipt.json
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Execute Stage 1–7 Strict SecDevOps & Constitutional Pipeline
         run: node scripts/verify-cicd-pipeline.mjs
         env:
@@ -400,34 +435,6 @@ jobs:
           retention-days: 90
 
       - name: Publish Signed SEA Release Assets to GitHub Releases
-        run: |
-          VERSION=$(node -p "require('./package.json').version")
-          TAG="v${VERSION}"
-          ASSETS=(
-            dist/glorian-linux-x64
-            dist/glorian-linux-x64.sig
-            dist/glorian-linux-x64.provenance.json
-            dist/glorian-linux-x64.sbom.json
-            dist/glorian.blob
-            dist/eos.blob
-            dist/SHA256SUMS.txt
-            docs/evidence/sbom.cdx.json
-            docs/evidence/sbom.l0.cdx.json
-            docs/evidence/provenance.intoto.jsonl
-          )
-          if gh release view "${TAG}" >/dev/null 2>&1; then
-            gh api -X PATCH "repos/${GITHUB_REPOSITORY}/git/refs/tags/${TAG}" \
-              -f sha="${GITHUB_SHA}" -F force=true >/dev/null
-            gh release upload "${TAG}" "${ASSETS[@]}" --clobber
-            gh release edit "${TAG}" \
-              --target "${GITHUB_SHA}" \
-              --title "Glorian System ${TAG} — SLSA-Attested SEA Release" \
-              --notes "SLSA-attested standalone Single Executable Application (SEA) bundle, detached Ed25519 signature, CycloneDX SBOMs, in-toto provenance, and SHA-256 checksums for commit ${GITHUB_SHA}."
-          else
-            gh release create "${TAG}" "${ASSETS[@]}" \
-              --target "${GITHUB_SHA}" \
-              --title "Glorian System ${TAG} — SLSA-Attested SEA Release" \
-              --notes "SLSA-attested standalone Single Executable Application (SEA) bundle, detached Ed25519 signature, CycloneDX SBOMs, in-toto provenance, and SHA-256 checksums for commit ${GITHUB_SHA}."
-          fi
+        run: bash .github/scripts/publish-sea-release.sh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

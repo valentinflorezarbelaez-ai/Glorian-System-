@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { EosEngineeringWorkflow } from "../src/core/eosEngineeringWorkflow.ts";
+import { EosUniversalProjectAdapter } from "../src/core/eosUniversalProjectAdapter.ts";
 import { EosWorktreeOrchestrator } from "../src/core/eosWorktreeOrchestrator.ts";
 
 delete process.env.GIT_DIR;
@@ -71,6 +72,73 @@ test("flow inspect and plan are read-only and clearly scoped as heuristics", (t)
   assert.equal(git(repoRoot, ["status", "--porcelain", "--untracked-files=all"]), "");
   assert.equal(fs.existsSync(path.join(repoRoot, ".eos")), false);
   assert.equal(fs.existsSync(path.join(repoRoot, ".worktrees")), false);
+});
+
+test("plan reports sandbox readiness without running validation or requiring Docker to plan", (t) => {
+  const root = createFixtureRepository(t);
+  const run = () => assert.fail("planning must not run a validation command");
+  for (const ready of [false, true]) {
+    const message = ready ? "Local pinned image available" : "Docker daemon unavailable";
+    const workflow = new EosEngineeringWorkflow(() => ({ run, doctor: () => ({ ready, message }) }));
+    const plan = workflow.plan(root, "check keyboard navigation");
+    assert.deepEqual(plan.sandboxReadiness, { ready, message });
+    assert.equal(plan.planStatus, "PLAN_ONLY");
+    assert.equal(plan.executionPerformed, false);
+  }
+  const custom = new EosEngineeringWorkflow(() => ({ run }));
+  assert.equal(custom.plan(root, "inspect a custom backend").sandboxReadiness.ready, null);
+  const unavailable = new EosEngineeringWorkflow(() => {
+    throw new Error("Diagnostic unavailable");
+  });
+  assert.deepEqual(unavailable.plan(root, "prepare offline").sandboxReadiness, {
+    ready: null,
+    message: "Diagnostic unavailable",
+  });
+  assert.equal(git(root, ["status", "--porcelain"]), "");
+  assert.equal(fs.existsSync(path.join(root, ".eos")), false);
+});
+
+test("flow plans a standalone homepage separately from its Python browser tests", (t) => {
+  const root = createFixtureRepository(t);
+  fs.unlinkSync(path.join(root, "package.json"));
+  fs.writeFileSync(path.join(root, "index.html"), '<script type="module" src="./app.js"></script>');
+  fs.writeFileSync(path.join(root, "app.js"), "");
+  const workflow = new EosEngineeringWorkflow();
+  const plan = () => workflow.plan(root, "check keyboard navigation");
+  const ciTemplate = () =>
+    new EosUniversalProjectAdapter(root)
+      .synthesizeGoldenPath()
+      .filesScaffolded.find((file) => file.path === ".github/workflows/ci.yml");
+  const initial = plan();
+  assert.equal(initial.suggestedStack, "html");
+  assert.equal(ciTemplate(), undefined);
+  assert.equal(initial.detectedStack, "html / none / none");
+  assert.deepEqual(initial.candidateValidationCommands, []);
+  assert.ok(initial.audit.fingerprint.languagesDetected.includes("javascript"));
+
+  fs.mkdirSync(path.join(root, "tests"));
+  fs.writeFileSync(path.join(root, "tests", "helpers.py"), "import unittest\n");
+  fs.writeFileSync(
+    path.join(root, "tests", "test_empty.py"),
+    "import unittest\nclass Empty(unittest.TestCase): pass\n",
+  );
+  assert.equal(plan().detectedStack, "html / none / none");
+  fs.writeFileSync(
+    path.join(root, "tests", "test_menu.py"),
+    "import unittest\nclass KeyboardTest(unittest.TestCase):\n    def test_open(self): pass\n",
+  );
+  const browserPlan = plan();
+  assert.equal(browserPlan.detectedStack, "html / none / unittest");
+  assert.ok(browserPlan.audit.fingerprint.languagesDetected.includes("python"));
+  assert.deepEqual(browserPlan.candidateValidationCommands, ["python -m unittest discover -s tests"]);
+  assert.match(ciTemplate().content, /run: python -m unittest discover -s tests/);
+  assert.equal(browserPlan.executionPerformed, false);
+  assert.equal(fs.existsSync(path.join(root, "tests", "__pycache__")), false);
+
+  fs.writeFileSync(path.join(root, "app.py"), "print('backend')\n");
+  fs.writeFileSync(path.join(root, "pyproject.toml"), "[tool.pytest.ini_options]\n");
+  assert.equal(plan().detectedStack, "python / pip / pytest");
+  assert.deepEqual(plan().candidateValidationCommands, ["python -m pytest"]);
 });
 
 test("flow gives actionable guidance for invalid repository paths", (t) => {

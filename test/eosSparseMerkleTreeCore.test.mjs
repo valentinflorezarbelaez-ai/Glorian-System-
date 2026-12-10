@@ -85,7 +85,7 @@ describe("EosSparseMerkleTreeCore (SPEC-218 / BDD-1109..BDD-1113)", () => {
     assert.strictEqual(smt1.get("k5"), null);
   });
 
-  test("BDD-1111: Fast Membership Proof Generation and Verification", () => {
+  test("BDD-1111: Fast Membership Proof Generation and Verification", (t) => {
     const smt = new EosSparseMerkleTreeCore();
     for (let i = 0; i < 50; i++) {
       smt.set(`account:${i}`, `balance:${i * 100}`);
@@ -104,9 +104,27 @@ describe("EosSparseMerkleTreeCore (SPEC-218 / BDD-1109..BDD-1113)", () => {
     const verifyRes = smt.verifyProof(proof);
     assert.strictEqual(verifyRes.valid, true);
     assert.strictEqual(verifyRes.proofType, "membership");
-    assert.ok(verifyRes.verificationTimeMs < 5.0, "Verification should be sub-millisecond");
     assert.strictEqual(verifyRes.receipt.operation, "verify");
     assert.strictEqual(verifyRes.receipt.receiptSha256.length, 64);
+
+    // Measure steady-state latency across keys so one scheduler pause cannot decide the budget.
+    const proofs = Array.from({ length: 50 }, (_, i) => smt.getProof(`account:${i}`));
+    for (const sample of proofs) assert.equal(smt.verifyProof(sample).valid, true);
+    const timings = [];
+    for (let round = 0; round < 2; round++) {
+      for (const sample of proofs) {
+        const result = smt.verifyProof(sample);
+        assert.equal(result.valid, true);
+        assert.ok(Number.isFinite(result.verificationTimeMs) && result.verificationTimeMs >= 0);
+        timings.push(result.verificationTimeMs);
+      }
+    }
+    timings.sort((a, b) => a - b);
+    const p95 = timings[Math.ceil(0.95 * timings.length) - 1];
+    t.diagnostic(
+      `Membership verification: p95=${p95.toFixed(3)} ms, max=${timings.at(-1).toFixed(3)} ms, n=${timings.length}`,
+    );
+    assert.ok(p95 <= 1, `Membership verification p95 was ${p95.toFixed(3)} ms (budget 1 ms)`);
 
     // Tampered value must fail
     const tamperedProof = {

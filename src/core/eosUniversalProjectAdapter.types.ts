@@ -41,6 +41,7 @@ export function writeNewProjectFile(rootPath: string, relativePath: string, cont
 export type PolyglotLanguage =
   | "typescript"
   | "javascript"
+  | "html"
   | "go"
   | "rust"
   | "python"
@@ -118,6 +119,8 @@ export interface PolyglotFingerprint {
   readonly languagesDetected: readonly PolyglotLanguage[];
   readonly packageManager: PackageManager;
   readonly testFramework: TestFramework;
+  /** Candidate commands supported by observed test sources, when available. */
+  readonly detectedTestCommands?: readonly string[];
   readonly containerization: ContainerPlatform;
   readonly ciCd: CiCdPlatform;
   readonly hasAgentScaffolding: boolean;

@@ -89,6 +89,8 @@ flowchart LR
 
 ### Step-by-Step Workflow Commands
 
+`flow plan` and `flow start` report whether the local Docker engine and pinned image are ready for `flow validate`. You can plan and start work while Docker is unavailable. After configuring it, run `node bin/eos.mjs sandbox doctor` to check again.
+
 ```sh
 # 1. Inspect and plan (read-only)
 node bin/eos.mjs flow inspect "<repo-path>"
@@ -122,6 +124,8 @@ node bin/eos.mjs flow close "<repo-path>" <workflow-id>
 - **`close`:** Removes the worktree only if clean by default, preserves the branch, and requires `--force` to discard uncommitted files. None of these commands pushes or deploys.
 
 ### Empirical External Fleet Lifecycle Benchmark (`SPEC-124`)
+
+Preview the pilot with `node scripts/run-external-fleet-pilot.mjs --dry-run`. It lists the repositories and planned steps. You can also append `--dry-run` to a fleet or local Docker pilot command to see its targets before execution.
 
 Executed across 3 external fleet repositories cloned ephemerally into `os.tmpdir()` (`node scripts/run-external-fleet-pilot.mjs --live-fleet --write-receipt`, receipt at [`docs/evidence/EXTERNAL_FLEET_PILOT_RECEIPT.json`](docs/evidence/EXTERNAL_FLEET_PILOT_RECEIPT.json)) with zero writes to sibling checkouts:
 
@@ -195,7 +199,7 @@ curl -H "Authorization: Bearer $EOS_MCP_HTTP_TOKEN" [http://127.0.0.1:3333/healt
 
 ### Standalone SEA Binaries & GitHub Releases
 
-Every push to `main` builds a Single Executable Application (`SEA`) bundle (`dist/glorian-linux-x64`, detached Ed25519 signature `glorian-linux-x64.sig`, `dist/eos.blob`, CycloneDX SBOMs, in-toto provenance, and `dist/SHA256SUMS.txt`), attests it via `actions/attest-build-provenance`, and publishes the signed bundle to the corresponding GitHub Release (`v<version>`):
+On a successful push to `main`, CI builds and attests the standalone Linux executable, its signature, SBOMs, provenance and checksums. The first successful build for a new package version publishes the bundle to GitHub Releases. Later builds of that version leave the tag and published assets unchanged. To ship a new binary, bump the package version. An existing draft or a tag that points to a different commit needs maintainer review.
 
 ```sh
 # Build standalone SEA release assets + dist/SHA256SUMS.txt locally
@@ -218,6 +222,12 @@ $env:EOS_SANDBOX_IMAGE = "node:22-bookworm-slim@sha256:de170b39439eb0e5a3444ad7d
 node bin/eos.mjs sandbox doctor
 node bin/eos.mjs worktree add task
 node bin/eos.mjs sandbox run .worktrees/task -- node --version
+```
+
+To check the workflow with a real Docker engine, use a local Git repository and the pinned Node image configured above. The pilot runs a small Node probe in a temporary clone of the committed code. It prints the sandbox receipt path on success and exits with an error if Docker is unavailable.
+
+```powershell
+node scripts/run-external-fleet-pilot.mjs --docker-repo "<local-repository>"
 ```
 
 Include `--apply` before `--` to preserve successful edits from the temporary workspace copy. Because the container runs without network access, all compilers and dependencies must already reside inside the pinned image or copied workspace.

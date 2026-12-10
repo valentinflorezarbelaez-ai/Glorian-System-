@@ -54,7 +54,8 @@ THEN the root hash MUST change deterministically and previous node references MU
 
 GIVEN a Sparse Merkle Tree populated with 50 key-value pairs
 WHEN an inclusion proof is generated for key `"account:user-001"`
-THEN the proof MUST verify as `VALID` against the current root in $\le 1$ millisecond
+THEN the proof MUST verify as `VALID` against the current root
+AND the steady-state p95 of verifier latency MUST be at most 1 ms over 100 verifications cycling through the 50 keys after one warm-up pass. Record both p95 and maximum latency.
 AND WHEN the value or any sibling in the proof is altered
 THEN verification MUST return `FALSE` immediately.
 

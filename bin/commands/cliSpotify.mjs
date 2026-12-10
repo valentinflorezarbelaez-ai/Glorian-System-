@@ -2,6 +2,13 @@ import path from "node:path";
 
 const HANDLERS = {};
 
+function printSandboxReadiness({ ready, message }) {
+  const status = ready === null ? "SIN COMPROBAR" : ready ? "LISTO" : "PENDIENTE";
+  console.log(`Entorno de flow validate: ${status}`);
+  if (ready !== true) console.log(`  ${message}`);
+  if (ready === false) console.log("  Para volver a comprobarlo: node bin/eos.mjs sandbox doctor");
+}
+
 async function cmd_flow_29(commandContext) {
   const { args, printBanner } = commandContext;
   printBanner();
@@ -61,6 +68,7 @@ async function cmd_flow_29(commandContext) {
         console.log(`Stack detectado   : ${report.detectedStack}`);
         console.log(`Señales locales   : ${report.audit.localSignalScore}/100 (${report.audit.localSignalBand})`);
         console.log("Preparación prod. : No evaluada");
+        printSandboxReadiness(report.sandboxReadiness);
         report.audit.recommendations.forEach((item) => console.log(`  - ${item}`));
         console.log(`Inventario de plantilla: ${report.templateInventorySummary}`);
         report.proposedSteps.forEach((step, index) => console.log(`  ${index + 1}. ${step}`));
@@ -70,6 +78,7 @@ async function cmd_flow_29(commandContext) {
         console.log(`Workflow ID : ${result.workflowId}`);
         console.log(`Rama        : ${result.branchName} (base ${result.baseBranch}@${result.baseCommit.slice(0, 12)})`);
         console.log(`Worktree    : ${result.worktreePath}`);
+        printSandboxReadiness(result.plan.sandboxReadiness);
         if (result.localExcludeUpdated)
           console.log("Exclusión local: añadí .worktrees/ y .eos/ a .git/info/exclude; no edité archivos versionados.");
         console.log("Siguiente: trabaja en ese worktree y crea un commit local con los cambios revisados.");
