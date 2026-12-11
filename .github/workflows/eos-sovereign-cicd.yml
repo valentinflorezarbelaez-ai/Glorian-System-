@@ -441,3 +441,25 @@ jobs:
         run: bash .github/scripts/publish-sea-release.sh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Verify downloadable release for this commit
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          tag="v$(node -p "require('./package.json').version")"
+          target=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq '.object.sha')
+          if [[ "$target" != "$GITHUB_SHA" ]]; then
+            echo "Release $tag belongs to commit $target."
+            exit 0
+          fi
+          downloaded=$(mktemp -d)
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir "$downloaded"
+          cd "$downloaded"
+          for file in SHA256SUMS.txt glorian-linux-x64 glorian-linux-x64.sig glorian-linux-x64.provenance.json glorian-linux-x64.sbom.json glorian.blob eos.blob sbom.cdx.json sbom.l0.cdx.json provenance.intoto.jsonl; do
+            gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" --source-digest "$GITHUB_SHA"
+          done
+          sha256sum --check SHA256SUMS.txt
+          chmod +x glorian-linux-x64
+          test "$(./glorian-linux-x64 --version)" = "Glorian System Control Plane $tag (Standalone SEA Binary)"
