@@ -6,7 +6,7 @@
  * Verifies:
  * 1. Root entry point src/index.ts exists and exports core systems.
  * 2. Zero runtime npm dependencies (dependencies: {}).
- * 3. package.json exports, types, and version 71.0.0.
+ * 3. package.json exports, types, and agreement with the lockfile version.
  * 4. Dockerfile Google Distroless multi-stage non-root compliance.
  */
 
@@ -53,7 +53,15 @@ if (indexExists) {
 const pkgPath = path.join(projectRoot, "package.json");
 const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
 
-reportCheck("Package Version", pkg.version === "75.0.0", `Expected v75.0.0, found v${pkg.version}`);
+const lock = JSON.parse(fs.readFileSync(path.join(projectRoot, "package-lock.json"), "utf8"));
+reportCheck(
+  "Package Version",
+  typeof pkg.version === "string" &&
+    pkg.version.length > 0 &&
+    lock.version === pkg.version &&
+    lock.packages[""].version === pkg.version,
+  `Package and lockfile versions must agree (package v${pkg.version})`,
+);
 
 reportCheck("ESM Module Format", pkg.type === "module", `Expected type: "module", found ${pkg.type}`);
 

@@ -1,7 +1,7 @@
 // Synchronized CLI Help Catalog for `eos help` and `eos help --all` (v75.0.0, SPEC-001..SPEC-378).
 export const QUICK_HELP_TEXT = `
 ======================================================================
- EOS SYSTEM — MANUAL RÁPIDO Y ERGONOMÍA DE DESARROLLO (v75.0.0)
+ EOS SYSTEM — MANUAL RÁPIDO Y ERGONOMÍA DE DESARROLLO
 ======================================================================
 🎯 DESARROLLO RÁPIDO & PRUEBAS (DAILY WORKFLOW):
   eos pts                    Corre únicamente las pruebas impactadas por el diff (~350ms)
@@ -172,7 +172,7 @@ export const QUICK_HELP_TEXT = `
   eos help --all             Muestra la lista exhaustiva de todos los subcomandos registrados
 `;
 export const EXHAUSTIVE_HELP_TEXT = `
-Uso Universal Exhaustivo (v75.0.0 — SPEC-001..SPEC-253):
+Uso Universal Exhaustivo (SPEC-001..SPEC-253):
   eos turbo                      Verificación ultrarrápida en memoria con telemetría en microsegundos
   eos verify                     Ejecuta las 7 aduanas de seguridad SecDevOps (fail-closed)
   eos audit                      Audita en paralelo todos los repositorios de la flota

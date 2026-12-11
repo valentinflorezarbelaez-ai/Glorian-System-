@@ -50,4 +50,6 @@ esac
 
 gh release create "$TAG" "${ASSETS[@]}" --repo "$GITHUB_REPOSITORY" --verify-tag \
   --target "$GITHUB_SHA" --title "Glorian System $TAG — SLSA-Attested SEA Release" \
-  --notes "SLSA-attested standalone Single Executable Application (SEA) bundle, detached Ed25519 signature, CycloneDX SBOMs, in-toto provenance, and SHA-256 checksums for commit $GITHUB_SHA."
+  --notes "SLSA-attested standalone Single Executable Application (SEA) bundle, detached Ed25519 signature, CycloneDX SBOMs, in-toto provenance, and SHA-256 checksums for commit $GITHUB_SHA.
+
+The Linux x64 executable provides --version and --help. For flow plan and the Docker pilot, extract the source archive for this tag and run node bin/eos.mjs flow help with Node 22.18+ or 24."

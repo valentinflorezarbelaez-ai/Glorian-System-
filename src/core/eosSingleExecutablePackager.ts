@@ -17,6 +17,7 @@ export interface SeaConfig {
   main: string;
   output: string;
   disableExperimentalSEAWarning: boolean;
+  assets?: Record<string, string>;
   useSnapshot?: boolean;
   useCodeCache?: boolean;
 }
@@ -62,6 +63,9 @@ export class EosSingleExecutablePackager {
       main: customMain || defaultMain,
       output: "dist/eos.blob",
       disableExperimentalSEAWarning: true,
+      ...(fs.existsSync(path.join(this.projectRoot, "package.json"))
+        ? { assets: { "package.json": "package.json" } }
+        : {}),
       useSnapshot: false,
       useCodeCache: false,
     };

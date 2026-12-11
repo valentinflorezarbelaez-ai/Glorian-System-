@@ -399,7 +399,10 @@ jobs:
           node bin/sea-bootstrap.cjs --version
           node bin/sea-bootstrap.cjs --help
           test -x dist/glorian-linux-x64
-          ./dist/glorian-linux-x64 --version | grep -q "Standalone SEA Binary"
+          version=$(node -p "require('./package.json').version")
+          smoke_dir=$(mktemp -d)
+          cp dist/glorian-linux-x64 "$smoke_dir/"
+          (cd "$smoke_dir" && test "$(./glorian-linux-x64 --version)" = "Glorian System Control Plane v${version} (Standalone SEA Binary)")
           ./dist/glorian-linux-x64 --help | grep -q "Glorian System Control Plane"
           test -f dist/glorian.blob
           test -f dist/glorian-linux-x64.sig

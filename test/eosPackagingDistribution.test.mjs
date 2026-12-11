@@ -52,7 +52,10 @@ test("BDD-246: Verificación de empaquetado OCI y manifiesto de distribución (S
   const pkgPath = path.join(projectRoot, "package.json");
   const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
 
-  assert.equal(pkg.version, "75.0.0");
+  const lock = JSON.parse(fs.readFileSync(path.join(projectRoot, "package-lock.json"), "utf8"));
+  assert.match(pkg.version, /^\d+\.\d+\.\d+/);
+  assert.equal(pkg.version, lock.version);
+  assert.equal(pkg.version, lock.packages[""].version);
   assert.equal(pkg.type, "module");
   assert.equal(pkg.main, "./src/index.ts");
   assert.equal(pkg.types, "./src/index.ts");

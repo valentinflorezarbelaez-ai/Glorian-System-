@@ -2,6 +2,9 @@
   "main": "bin/sea-bootstrap.cjs",
   "output": "dist/eos.blob",
   "disableExperimentalSEAWarning": true,
+  "assets": {
+    "package.json": "package.json"
+  },
   "useSnapshot": false,
   "useCodeCache": false
 }

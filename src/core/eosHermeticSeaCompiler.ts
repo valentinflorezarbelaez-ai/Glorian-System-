@@ -30,6 +30,7 @@ export interface HermeticSeaConfig {
   output: string;
   disableExperimentalSEAWarning?: boolean;
   useCodeCache?: boolean;
+  assets?: Record<string, string>;
   useSnapshot?: boolean;
 }
 
@@ -123,6 +124,9 @@ export class EosHermeticSeaCompiler {
 
     const config: HermeticSeaConfig = {
       main: mainEntry,
+      ...(fs.existsSync(path.join(root, "package.json"))
+        ? { assets: { "package.json": path.join(root, "package.json") } }
+        : {}),
       output: blobOutput,
       disableExperimentalSEAWarning: options.disableWarning !== false,
       useCodeCache: false,
@@ -407,12 +411,14 @@ export class EosHermeticSeaCompiler {
     fs.writeFileSync(provenancePath, JSON.stringify(provenanceStatement, null, 2), "utf8");
 
     // Step 7: CycloneDX v1.5 SBOM
+    const manifest = path.join(root, "package.json");
+    const version = fs.existsSync(manifest) ? JSON.parse(fs.readFileSync(manifest, "utf8")).version : "unknown";
     const sbom = EosSlsaSupplyChainAttestation.generateCycloneDxSbom({
       appName: "glorian-system-sea",
-      version: "68.0.0",
+      version,
       components: [
-        { name: binaryName, version: "68.0.0", sha256: binarySha256 },
-        { name: path.basename(blobResult.blobPath), version: "68.0.0", sha256: blobResult.sha256 },
+        { name: binaryName, version, sha256: binarySha256 },
+        { name: path.basename(blobResult.blobPath), version, sha256: blobResult.sha256 },
       ],
     });
 
