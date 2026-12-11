@@ -2,7 +2,7 @@
   "timestampIso": "2025-10-09T19:43:37.266Z",
   "totalSpecs": 379,
   "catalogSha256": "51f29f5838af9aed3a6e4d224984bb6e1252678e3fc55e50fb75eb9a95865643",
-  "freezePinBoundSha": "d88efd80",
+  "freezePinBoundSha": "4da99770",
   "specs": [
     {
       "id": "SPEC-001",

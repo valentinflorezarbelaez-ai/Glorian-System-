@@ -1,6 +1,6 @@
 # EOS SYSTEM — RELEASE CAPABILITY MATRIX
 
-**Version**: v75.0.0 (Frontier Big Tech & Theurgic Singularity Edition)  
+**Version**: v75.1.0 (Frontier Big Tech & Theurgic Singularity Edition)
 **Governing Standard**: IEEE 830 / ISO 29148 / RFC 9110 / Clean Hexagonal Architecture  
 **Active Gate**: GATE-13 (`LADDER-13`)
 

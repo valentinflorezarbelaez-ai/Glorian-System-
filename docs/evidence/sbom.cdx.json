@@ -1,23 +1,23 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:ad04df1d-fbb1-4514-a89b-caab2788a392",
+  "serialNumber": "urn:uuid:60bf5e1a-19b0-46e9-ad2b-569f6f8d4212",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-10T17:09:49.457Z",
+    "timestamp": "2026-12-11T15:54:19.974Z",
     "tools": [
       {
         "type": "application",
         "name": "eos-sbom-gate",
-        "version": "75.0.0",
+        "version": "75.1.0",
         "description": "EOS System SBOM generator (zero external deps)"
       }
     ],
     "component": {
       "type": "application",
-      "bom-ref": "npm:eos-system-landing@75.0.0",
+      "bom-ref": "npm:eos-system-landing@75.1.0",
       "name": "eos-system-landing",
-      "version": "75.0.0",
+      "version": "75.1.0",
       "description": "Local software engineering toolkit with a Node.js CLI, MCP server, repository analysis, templates, and bounded demonstrations.",
       "licenses": [
         {
@@ -26,24 +26,24 @@
           }
         }
       ],
-      "purl": "pkg:npm/eos-system-landing@75.0.0"
+      "purl": "pkg:npm/eos-system-landing@75.1.0"
     },
     "properties": [
       {
         "name": "eos:lockfileHash",
-        "value": "sha256:b4f254c7a95c52897ca1ef59be6ad53141dcaa4fb9223911034bdd75315db569"
+        "value": "sha256:94b5d4896330ae20226cf535869e051a5b98cfbc3089749a38e8a4b5a039a065"
       },
       {
         "name": "eos:nodeVersion",
-        "value": "v24.19.0"
+        "value": "v24.24.0"
       },
       {
         "name": "eos:platform",
-        "value": "win32/x64"
+        "value": "linux/x64"
       },
       {
         "name": "eos:hostname",
-        "value": "valentin"
+        "value": "8c2ddde7cbbc"
       },
       {
         "name": "eos:generatedBy",
@@ -51,18 +51,18 @@
       },
       {
         "name": "eos:sbomReceipt",
-        "value": "sha256:f0994950adcbfd7700a29be7adf9ac9923b53c6abc490252be65c42eb19e2ad6"
+        "value": "sha256:d6c4486baaf5665f9155712af54dbab552585b5e2090db476faeb9b1e68dd5a6"
       }
     ]
   },
   "components": [
     {
       "type": "platform",
-      "bom-ref": "node:v24.19.0",
+      "bom-ref": "node:v24.24.0",
       "name": "nodejs",
-      "version": "24.19.0",
-      "description": "Node.js runtime — win32/x64",
-      "purl": "pkg:generic/nodejs@24.19.0"
+      "version": "24.24.0",
+      "description": "Node.js runtime — linux/x64",
+      "purl": "pkg:generic/nodejs@24.24.0"
     },
     {
       "type": "library",

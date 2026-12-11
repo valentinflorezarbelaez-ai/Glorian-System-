@@ -1,56 +1,32 @@
 #!/usr/bin/env node
 /* global __dirname */
-/**
- * Glorian System — Hermetic Single-Executable Application (SEA) Bootstrap Entry
- * Compliant with Node.js 24 Single-Executable Application specification.
- * Zero external runtime dependencies.
- */
 
-const path = require("node:path");
 const fs = require("node:fs");
+const path = require("node:path");
+const sea = require("node:sea");
 
-function getControlPlaneVersion() {
-  try {
-    const pkg = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../package.json"), "utf8"));
-    if (pkg && typeof pkg.version === "string" && pkg.version.trim()) return `v${pkg.version.trim()}`;
-  } catch {
-    // Hermetic fallback when executing standalone binary outside repo
-  }
-  return "v75.0.0";
+function packageVersion() {
+  const json = sea.isSea()
+    ? sea.getAsset("package.json", "utf8")
+    : fs.readFileSync(path.join(__dirname, "../package.json"), "utf8");
+  const { version } = JSON.parse(json);
+  if (typeof version !== "string" || !version.trim()) throw new Error("Missing Glorian package version");
+  return version;
 }
 
-function main() {
-  const args = process.argv.slice(2);
-
-  if (args.includes("--version") || args.includes("-v")) {
-    console.log(`Glorian System Control Plane ${getControlPlaneVersion()} (Standalone SEA Binary)`);
-    return;
-  }
-
-  if (args.includes("--help") || args.includes("-h")) {
-    console.log("Glorian System Control Plane — Standalone Hermetic Executable (SEA)");
-    console.log("Usage: glorian [command] [options]");
-    console.log("Commands: doctor, remediate, fuzz, arena, zk:prove, compile, verify");
-    console.log("Environment: Zero runtime dependencies, Ed25519 signed, SLSA Level-4 provenanced");
-    return;
-  }
-
-  // Check if ambient bin/eos.mjs is present in working context
-  const possiblePaths = [path.resolve(__dirname, "eos.mjs"), path.resolve(process.cwd(), "bin/eos.mjs")];
-
-  for (const candidate of possiblePaths) {
-    if (fs.existsSync(candidate)) {
-      import(require("node:url").pathToFileURL(candidate).href).catch((err) => {
-        console.error("Glorian SEA Bootstrap Execution Error:", err);
-        process.exit(1);
-      });
-      return;
-    }
-  }
-
-  console.log("Glorian System Control Plane (Hermetic Standalone Binary)");
-  console.log(`Node runtime: ${process.version} (${process.platform} ${process.arch})`);
-  console.log("Execution environment: Distroless/Hermetic host");
+const args = process.argv.slice(2);
+if (args.includes("--version") || args.includes("-v")) {
+  console.log(`Glorian System Control Plane v${packageVersion()} (Standalone SEA Binary)`);
+} else if (!args.length || args.includes("--help") || args.includes("-h")) {
+  console.log("Glorian System Control Plane — Standalone SEA Binary");
+  console.log("Usage: glorian --version | --help");
+  console.log("For the engineering pilot, download the source archive and run node bin/eos.mjs flow help.");
+} else if (sea.isSea()) {
+  console.error("For this command, run node bin/eos.mjs from the Glorian source distribution.");
+  process.exitCode = 2;
+} else {
+  import(require("node:url").pathToFileURL(path.join(__dirname, "eos.mjs")).href).catch((error) => {
+    console.error(error.message);
+    process.exitCode = 1;
+  });
 }
-
-main();

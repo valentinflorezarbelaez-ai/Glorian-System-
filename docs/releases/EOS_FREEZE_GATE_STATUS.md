@@ -1,7 +1,7 @@
 # EOS SYSTEM — FREEZE GATE STATUS (SSOT)
 
 **Status**: ACTIVE_FREEZE_GATE_PINNED  
-**Milestone**: Glorian System v75.0.0 (SPEC-001 to SPEC-379 / 121 TLA+ / Ladder-13)  
+**Milestone**: Glorian System v75.1.0 (SPEC-001 to SPEC-379 / 121 TLA+ / Ladder-13)
 **Governing Doctrine**: `openspec/specs/SPEC-001-CONSTITUTION.md`  
 **Active Ladder**: `LADDER-13` (GATE-13 / Sovereign Autonomous Synthesis)  
 **Sealed Ladders**: `LADDER-01` through `LADDER-12` (Permanently Sealed — Invariable Law of Never Reopening a Closed Ladder)
@@ -12,7 +12,7 @@
 
 | Invariant Dimension                | Verified Ground-Truth                                            | Gate Status                  |
 | ---------------------------------- | ---------------------------------------------------------------- | ---------------------------- |
-| **Release Version (SSOT)**         | `75.0.0` (`package.json`)                                        | SEALED                       |
+| **Release Version (SSOT)**         | `75.1.0` (`package.json`)                                        | SEALED                       |
 | **Node.js Engine**                 | v24.19.0                                                         | PASS                         |
 | **Layer-0 Runtime Dependencies**   | `dependencies: {}` (0 external npm packages)                     | SEALED                       |
 | **Active Formal Specs (OpenSpec)** | 379 Specifications (EARS IEEE 830 / BDD ISO 29148)               | APPROVED                     |
@@ -26,7 +26,7 @@
 | **Monotonic Ledger WAL**           | SQLite WAL + FTS5 + SHA-256 Block Chaining                       | VERIFIED                     |
 | **Big Tech Frontier Pillars**      | 6/6 (SapFix, SLSA/SBOM, CAS, SMT, Chaos, BFT)                    | VERIFIED                     |
 | **CI Pipeline Stages**             | 7 + 4.4-4.7 Deep Sub-Gates (SLO/Perf, Coverage, Mutation, Flaky) | GREEN                        |
-| **Freeze Pin (HEAD)**              | `d88efd80`                                                       | PINNED                       |
+| **Freeze Pin (HEAD)**              | `4da99770`                                                       | PINNED                       |
 
 ---
 

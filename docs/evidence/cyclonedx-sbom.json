@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:3335361d-c7b5-471d-a494-21ff4b5adac2",
+  "serialNumber": "urn:uuid:4720a2c0-0dc8-42f2-9814-11aecc255188",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-09T23:10:49.406Z",
+    "timestamp": "2026-12-11T15:54:20.025Z",
     "tools": [
       {
         "vendor": "Glorian",
@@ -15,8 +15,8 @@
     "component": {
       "type": "application",
       "name": "glorian-system",
-      "version": "75.0.0",
-      "bom_ref": "pkg:npm/glorian-system@75.0.0"
+      "version": "75.1.0",
+      "bom_ref": "pkg:npm/glorian-system@75.1.0"
     }
   },
   "components": [
@@ -3712,7 +3712,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "0778a07e394fc5c6ad0b0dc2aae05d78d6f58e4c687f2ecce4d52abb361b9598"
+          "content": "61e75c2963be5acafd274dc4a83f008f1a5ce53ec68eb46c0cb2b5cf0addf127"
         }
       ]
     },
@@ -7030,7 +7030,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "c4ca447a96bbc0db9094f843e3b5fc2d2710b753c143404d3fb40928bdd82af1"
+          "content": "da57fe03474636f92e81948b986c1898d816df95cdf25b8b2f3fcbbc59fa0d73"
         }
       ]
     },

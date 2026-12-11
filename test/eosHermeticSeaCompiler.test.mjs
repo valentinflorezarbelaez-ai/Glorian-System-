@@ -160,6 +160,9 @@ describe("EosHermeticSeaCompiler (SPEC-198 / BDD-1009..BDD-1013)", () => {
     assert.equal(compileResult.sbom.bomFormat, "CycloneDX");
     assert.equal(compileResult.sbom.specVersion, "1.5");
     assert.equal(compileResult.sbom.components.length >= 2, true);
+    const { version } = JSON.parse(fs.readFileSync(path.join(process.cwd(), "package.json"), "utf8"));
+    assert.equal(compileResult.sbom.metadata.component.version, version);
+    assert.ok(compileResult.sbom.components.every((component) => component.version === version));
   });
 
   it("BDD-1013: End-to-end CLI invocation (compile --dry-run --json)", () => {

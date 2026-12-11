@@ -199,7 +199,7 @@ curl -H "Authorization: Bearer $EOS_MCP_HTTP_TOKEN" [http://127.0.0.1:3333/healt
 
 ### Standalone SEA Binaries & GitHub Releases
 
-On a successful push to `main`, CI builds and attests the standalone Linux executable, its signature, SBOMs, provenance and checksums. The first successful build for a new package version publishes the bundle to GitHub Releases. Later builds of that version leave the tag and published assets unchanged. To ship a new binary, bump the package version. An existing draft or a tag that points to a different commit needs maintainer review.
+On a successful push to `main`, CI builds and attests the standalone Linux executable, its signature, SBOMs, provenance and checksums. The first successful build for a new package version publishes the bundle to GitHub Releases. Later builds of that version leave the tag and published assets unchanged. The Linux binary provides `--version` and `--help`. For the engineering pilot, extract the source archive for the same tag and run `node bin/eos.mjs flow help` with Node 22.18+ or 24. To ship a new binary, bump the package version. An existing draft or a tag that points to a different commit needs maintainer review.
 
 ```sh
 # Build standalone SEA release assets + dist/SHA256SUMS.txt locally
