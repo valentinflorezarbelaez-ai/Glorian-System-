@@ -377,3 +377,37 @@ spec:
   lifecycle: production
   owner: group:glorian-control-plane-squad
   system: eos-sovereign-mesh
+
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: don-prospero
+  title: Don Prospero — Field Collections & Microcredit Ledger Platform
+  description: Registry fleet project (fintech-collections-platform, Phase 1 LEVEL_2_AUTHORIZED pre-deploy financial core). Soundcheck scored via SPEC-299; control-plane catalog stub (discovery SoT remains here).
+  annotations:
+    github.com/project-slug: valentinflorezarbelaez-ai/Don-Prospero
+    eos.glorian/registry-id: don-prospero
+    eos.glorian/local-path-env: EOS_FLEET_DON_PROSPERO_PATH
+    eos.glorian/soundcheck-engine: src/core/eosBackstageSoundcheckScorecard.ts
+    eos.glorian/soundcheck-receipt: docs/evidence/SOUNDCHECK_SCORECARD_RECEIPT.json
+    eos.glorian/fleet-posture: CONTROL_PLANE_ONLY
+    eos.glorian/owner-squad: group:glorian-control-plane-squad
+    eos.glorian/owner-tribe: group:glorian-platform-tribe
+  tags:
+    - fleet
+    - soundcheck
+    - satellite
+    - fintech
+  links:
+    - url: https://github.com/valentinflorezarbelaez-ai/Don-Prospero
+      title: Source Repository
+      icon: github
+    - url: https://github.com/valentinflorezarbelaez-ai/Glorian-System-/blob/main/docs/projects/registry.json
+      title: Fleet Registry (SoT)
+      icon: catalog
+spec:
+  type: service
+  lifecycle: experimental
+  owner: group:glorian-control-plane-squad
+  system: eos-sovereign-mesh

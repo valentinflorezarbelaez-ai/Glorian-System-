@@ -176,6 +176,14 @@ const CANONICAL_FLEET_PROFILES = [
     cicdGateScript: "npm test",
   },
   {
+    match: (lower) => lower.includes("don-prospero"),
+    id: "don-prospero",
+    name: "Don Prospero — Field Collections & Microcredit Ledger Platform",
+    productionUrl: "",
+    type: "fintech-collections-platform",
+    cicdGateScript: "npm run verify",
+  },
+  {
     match: (lower) => lower.includes("donaciones"),
     id: "donaciones",
     name: "Portal de Donaciones — Sede AGEAC & Tercer Factor",

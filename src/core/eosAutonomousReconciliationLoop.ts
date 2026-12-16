@@ -233,7 +233,7 @@ export class EosAutonomousReconciliationLoopCore {
 
     // 1. Observe fleet
     const observation = this.observeFleetState(root);
-    assertPrecondition(observation.totalProjectsCount === 10, "Fleet must contain exactly 10 projects");
+    assertPrecondition(observation.totalProjectsCount === 11, "Fleet must contain exactly 11 projects");
 
     // 2. Synthesize infected cyclotron with 2 orphan links and 1 cycle
     const cyclotron = new EosOntologyCyclotron();

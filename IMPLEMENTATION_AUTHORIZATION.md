@@ -3812,3 +3812,21 @@
   - `odd/tasks/glorian-final-bigtech-perfection.md`
   - `test/eosEvidencePaths.test.mjs`, `test/eosVerifiableSecretSharingCore.test.mjs`, `test/eosExternalFleetPilot.test.mjs`
 - **Authorized Sign-off**: Valentín Flórez Arbeláez (Principal Architect & System Owner)
+
+---
+
+### `AUTH-2026-12-16-DON-PROSPERO-PHASE-1`
+
+- **Authorization Date**: 2026-12-16
+- **Change Identifier**: `DON-PROSPERO-PHASE-1` (`SPEC-001-FINANCIAL-CORE-LEDGER`)
+- **Component**: `don-prospero` (`Don Prospero — Field Collections & Microcredit Ledger Platform`)
+- **Authorization Level**: `LEVEL_2_AUTHORIZED`
+- **Scope**: Phase 1 ONLY — governance registration, formal specification package (`SPEC-001`, `PLAN-001`, `TASKS-001`), Clean Architecture folder structure, append-only Double-Entry PostgreSQL schema (`db/migrations/0001_core_schema.sql`), and pure TypeScript `BigInt` credit/amortization/renewal/ledger/cash-reconciliation domain engine (`src/domain/**`) with TDD unit and PGlite schema verification suites (`test/**`). Strictly NO frontend UI implementation and NO production deployment; mandatory owner review and explicit approval required before entering Phase 2.
+- **Preconditions Verified**: `REGISTERED`, `INTAKE_COMPLETE`, `SPECIFICATION_APPROVED`, `AUDIT_COMPLETE`, `OWNER_APPROVAL`, `LEVEL_2_AUTHORIZED`.
+- **Governance & Spec Artifacts**:
+  - `docs/intake/don-prospero/INTAKE-001-SMARTPAY-REMASTER-FINANCIAL-CORE.md`
+  - `docs/audits/AUDIT-DON-PROSPERO-001.md`
+  - `Don-Prospero/openspec/specs/SPEC-001-FINANCIAL-CORE-LEDGER.md`
+  - `Don-Prospero/docs/plans/PLAN-001-FINANCIAL-CORE.md`
+  - `Don-Prospero/docs/tasks/TASKS-001-FINANCIAL-CORE.md`
+- **Authorized Sign-off**: Valentín Flórez Arbeláez (Principal Architect & System Owner)

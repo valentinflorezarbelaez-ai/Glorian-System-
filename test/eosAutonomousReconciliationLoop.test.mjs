@@ -23,7 +23,7 @@ describe("SPEC-307: Autonomous Continuous Reconciliation Loop & High-Assurance S
   it("BDD-1617: Telemetry Observation Across Registered Sovereign Fleet", () => {
     const observation = EosAutonomousReconciliationLoopCore.observeFleetState(process.cwd());
 
-    assert.strictEqual(observation.totalProjectsCount, 10, "Fleet must contain exactly 10 registered projects");
+    assert.strictEqual(observation.totalProjectsCount, 11, "Fleet must contain exactly 11 registered projects");
     assert.strictEqual(typeof observation.fleetMerkleRoot, "string");
     assert.strictEqual(observation.fleetMerkleRoot.length, 64);
 
@@ -33,6 +33,7 @@ describe("SPEC-307: Autonomous Continuous Reconciliation Loop & High-Assurance S
       "biblioteca-gnostica-1",
       "control-de-asistencia-abopack",
       "crud-slack",
+      "don-prospero",
       "donaciones",
       "eos-system",
       "performance-talent-group",
@@ -44,7 +45,11 @@ describe("SPEC-307: Autonomous Continuous Reconciliation Loop & High-Assurance S
       const found = observation.projects.find((p) => p.projectId === id);
       assert.ok(found, `Project ${id} must be observed in fleet`);
       assert.strictEqual(found.status, "REGISTERED");
-      assert.ok(found.productionUrl.startsWith("https://"));
+      if (id === "don-prospero") {
+        assert.strictEqual(found.productionUrl, "");
+      } else {
+        assert.ok(found.productionUrl.startsWith("https://"));
+      }
     }
   });
 
@@ -138,7 +143,7 @@ describe("SPEC-307: Autonomous Continuous Reconciliation Loop & High-Assurance S
 
     assert.strictEqual(receipt.receiptType, "EOS_RECONCILIATION_LOOP_AUDIT");
     assert.strictEqual(receipt.specRef, "SPEC-307");
-    assert.strictEqual(receipt.fleetObservedProjects, 10);
+    assert.strictEqual(receipt.fleetObservedProjects, 11);
     assert.strictEqual(receipt.convergenceAchieved, true);
     assert.strictEqual(receipt.remainingAnomaliesCount, 0);
     assert.strictEqual(receipt.wasmKernelAccelerated, true);
@@ -155,7 +160,7 @@ describe("SPEC-307: Autonomous Continuous Reconciliation Loop & High-Assurance S
   it("handles registry formats, default arguments, unknown task types, and WASM failure catch path", () => {
     // 1. Default parameter branches on observeFleetState, orientAnomalies, auditReconciliationPipeline
     const defaultObs = EosAutonomousReconciliationLoopCore.observeFleetState();
-    assert.strictEqual(defaultObs.totalProjectsCount, 10);
+    assert.strictEqual(defaultObs.totalProjectsCount, 11);
 
     const defaultAudit = EosAutonomousReconciliationLoopCore.auditReconciliationPipeline();
     assert.strictEqual(defaultAudit.specRef, "SPEC-307");

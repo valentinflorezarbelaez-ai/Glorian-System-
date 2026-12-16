@@ -65,6 +65,7 @@ export function evaluateSovereignFiveScorecard(projectRoot: string = process.cwd
   const registry = JSON.parse(fs.readFileSync(path.join(projectRoot, "docs/projects/registry.json"), "utf8"));
   const projects = Array.isArray(registry.projects) ? registry.projects : [];
   const ownerOk = projects.filter((p: { ownerApproval?: string }) => p.ownerApproval).length;
+  const fleetTotal = Math.max(1, projects.length);
   const tipSeal = fs.existsSync(path.join(projectRoot, "docs/evidence/provenance.intoto.jsonl"));
   const readme = fs.readFileSync(path.join(projectRoot, "README.md"), "utf8");
   const level5Drift = /\bLevel-5\b|\bLevel 5\b/i.test(readme) && !/not Level 5|within tested scope/i.test(readme);
@@ -84,9 +85,9 @@ export function evaluateSovereignFiveScorecard(projectRoot: string = process.cwd
     },
     {
       id: "FLEET_LAW_IV",
-      score: ownerOk === 10 ? 20 : Math.round((ownerOk / 10) * 20),
+      score: ownerOk === fleetTotal ? 20 : Math.round((ownerOk / fleetTotal) * 20),
       max: 20,
-      evidence: `ownerApproval ${ownerOk}/10 · fleet projects ${projects.length}`,
+      evidence: `ownerApproval ${ownerOk}/${fleetTotal} · fleet projects ${projects.length}`,
     },
     {
       id: "EVIDENCE_TIP_SEAL",

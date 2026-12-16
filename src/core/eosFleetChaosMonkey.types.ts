@@ -21,6 +21,7 @@ export type FleetRepositoryId =
   | "biblioteca-gnostica-1"
   | "control-de-asistencia-abopack"
   | "crud-slack"
+  | "don-prospero"
   | "donaciones"
   | "eos-system"
   | "performance-talent-group"
