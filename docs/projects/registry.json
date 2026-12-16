@@ -1,6 +1,6 @@
 {
   "version": "11.0.0-autonomous-fleet-registry",
-  "updatedAt": "2026-12-10T21:30:33.582Z",
+  "updatedAt": "2026-12-16T21:25:00.919Z",
   "masterOrchestrator": "EOS System control plane (SPEC-124)",
   "complianceStandard": "EOS_CONSTITUTION_LAW_IV_EXTERNAL_WRITE_BARRIER",
   "totalFleetProjects": 10,
@@ -173,7 +173,7 @@
       "cicdGateScript": "scripts/verify-landing.mjs",
       "autoShipScript": "npm run ship:sovereign",
       "currentBranch": "main",
-      "headCommitSha": "3cfff5e98d128d5c7d07567ac438ead7a9604393",
+      "headCommitSha": "8d70aa0fc838e56679ff0df4071ff1e002c188fb",
       "ownerApproval": "OWNER_APPROVAL"
     },
     {
@@ -193,8 +193,8 @@
       "autoShipScript": "git push origin main",
       "ownerApproval": "OWNER_APPROVAL",
       "currentBranch": "main",
-      "headCommitSha": "da5eaff344320016b6a27647cf045d7eab4fc1b2"
+      "headCommitSha": "9015764b056a0cb5fa55244d79ebe082343881f4"
     }
   ],
-  "registrySha256": "2ffbafe8f4899decab8070c72bbe11a3ee112e2863c1bbf97a94e4e2149e1943"
+  "registrySha256": "8bc2157d7ffdf13bc52858907a292ef3660a34749d8383039677b72530793dd9"
 }
