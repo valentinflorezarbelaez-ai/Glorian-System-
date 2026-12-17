@@ -11,7 +11,7 @@
 - **Owner Squad**: ` group:glorian-control-plane-squad `
 - **Tribe**: ` group:glorian-platform-tribe `
 - **Lifecycle Tier**: ` production `
-- **Registered Fleet Repositories**: 10
+- **Registered Fleet Repositories**: 11
 - **Active Formal Architectural Specs (OpenSpec)**: 379
 
 ## 2. Proposed Engineering Conventions (Not Audited)

@@ -310,8 +310,10 @@ export class EosBlackProjectsTriad {
       const projects = Array.isArray(reg.projects) ? reg.projects : [];
       const declared = Number(reg.totalFleetProjects || 0);
       const incomplete = projects.filter(
-        (p: { status?: string; productionUrl?: string; remoteUrl?: string }) =>
-          p.status !== "REGISTERED" || !p.productionUrl || !p.remoteUrl,
+        (p: { status?: string; authorization?: string; productionUrl?: string; remoteUrl?: string }) =>
+          p.status !== "REGISTERED" ||
+          !p.remoteUrl ||
+          (p.authorization === "LEVEL_3_PRODUCTION_AUTHORIZED" && !p.productionUrl),
       ).length;
       surfaceFindings = incomplete + (declared === projects.length ? 0 : 1);
       surfaceDetails = `fleet=${projects.length};declared=${declared};incomplete=${incomplete}`;
