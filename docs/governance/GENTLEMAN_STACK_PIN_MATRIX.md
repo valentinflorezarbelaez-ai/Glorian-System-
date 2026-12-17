@@ -6,27 +6,27 @@
 
 ## Source of truth
 
-| Signal | Trust |
-| --- | --- |
-| **GitHub releases** (`Gentleman-Programming/*`) | **SoT for install pins / auto-updater** |
-| **gentlemanprogramming.com marketing** | May lag majors; do not override GitHub when they diverge |
-| **Local `.agents/skills/`** | **Live skills SoT** for SDD / judgment-day / eos-* |
+| Signal                                          | Trust                                                    |
+| ----------------------------------------------- | -------------------------------------------------------- |
+| **GitHub releases** (`Gentleman-Programming/*`) | **SoT for install pins / auto-updater**                  |
+| **gentlemanprogramming.com marketing**          | May lag majors; do not override GitHub when they diverge |
+| **Local `.agents/skills/`**                     | **Live skills SoT** for SDD / judgment-day / eos-*       |
 
-## Observed pins (2026-11-30, America/Bogota)
+## Observed pins (2026-12-16, America/Bogota)
 
-| Component | GitHub SoT | Site marketing (observed) | Install / notes |
-| --- | --- | --- | --- |
-| `gentle-ai` | **v5.1.0** (`/v5` module) | v4.1.1 | `go install github.com/gentleman-programming/gentle-ai/v5/cmd/gentle-ai@v5.1.0` |
-| `engram` | **v3.7.2** | v1.20.0 | brew / Go release assets via evergreen updater |
-| `gga` | **v2.10.1** | v2.10.1 | aligned |
-| `agent-teams-lite` | **archived** (last push 2026-03-26) | still listed in stack narratives | Do **not** treat archived ATL HEAD as evergreen skills SoT |
+| Component          | GitHub SoT                          | Site marketing (observed)        | Install / notes                                                                 |
+| ------------------ | ----------------------------------- | -------------------------------- | ------------------------------------------------------------------------------- |
+| `gentle-ai`        | **v5.3.1** (`/v5` module)           | v4.1.1                           | `go install github.com/gentleman-programming/gentle-ai/v5/cmd/gentle-ai@v5.3.1` |
+| `engram`           | **v3.8.0**                          | v1.20.0                          | brew / Go release assets via evergreen updater                                  |
+| `gga`              | **v2.10.1**                         | v2.10.1                          | aligned                                                                         |
+| `agent-teams-lite` | **archived** (last push 2026-03-26) | still listed in stack narratives | Do **not** treat archived ATL HEAD as evergreen skills SoT                      |
 
 ## Host ops (Valentin machine — not CI)
 
 ```bash
 brew upgrade gentle-ai engram gga
 # or:
-go install github.com/gentleman-programming/gentle-ai/v5/cmd/gentle-ai@v5.1.0
+go install github.com/gentleman-programming/gentle-ai/v5/cmd/gentle-ai@v5.3.1
 gentle-ai sync
 npm run gentleman:doctor
 npm run sync:stack

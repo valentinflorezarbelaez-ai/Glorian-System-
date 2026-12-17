@@ -262,7 +262,7 @@ describe("SPEC-378: Goal-Driven Development Loop, Immutable Verifier & Parallel 
     const fleetReport = EosGoalDrivenFactoryCore.evaluateFleetGoalContracts(ROOT);
     assert.equal(fleetReport.totalProjects, 11);
     assert.equal(fleetReport.allContractsValid, true);
-    assert.equal(fleetReport.projects.filter((p) => p.lawIvReady).length, 10);
+    assert.equal(fleetReport.projects.filter((p) => p.lawIvReady).length, 11);
     assert.equal(fleetReport.blindSpotSeparated, true);
   });
 

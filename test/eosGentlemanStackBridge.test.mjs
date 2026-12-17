@@ -24,9 +24,10 @@ const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "
 
 describe("SPEC-155: EosGentlemanStackBridge Co-Governance Protocol", () => {
   it("pin matrix retargets gentle-ai install to /v5 and documents ATL archive", () => {
-    assert.equal(GENTLE_AI_GO_INSTALL.includes("/v5/cmd/gentle-ai@v5.1.0"), true);
+    assert.equal(GENTLE_AI_GO_INSTALL.includes("/v5/cmd/gentle-ai@v5.3.1"), true);
     assert.equal(GENTLE_AI_GO_INSTALL.includes("/v4/"), false);
-    assert.equal(EosGentlemanStackBridge.EXTERNAL_CANON.pinMatrix.githubReleasesSoT["gentle-ai"], "v5.1.0");
+    assert.equal(EosGentlemanStackBridge.EXTERNAL_CANON.pinMatrix.githubReleasesSoT["gentle-ai"], "v5.3.1");
+    assert.equal(EosGentlemanStackBridge.EXTERNAL_CANON.pinMatrix.githubReleasesSoT.engram, "v3.8.0");
     assert.equal(EosGentlemanStackBridge.EXTERNAL_CANON.pinMatrix.gentleAiGoInstallModule, GENTLE_AI_GO_INSTALL);
     assert.equal(AGENT_TEAMS_LITE_UPSTREAM.archived, true);
     assert.equal(EosGentlemanStackBridge.EXTERNAL_CANON.pinMatrix.agentTeamsLite.archived, true);
@@ -38,7 +39,7 @@ describe("SPEC-155: EosGentlemanStackBridge Co-Governance Protocol", () => {
       const report = EosGentlemanStackBridge.auditStack(tmpEmpty, tmpEmpty, tmpEmpty);
       const gentle = report.pillars.find((p) => p.id === "GENTLE_AI_CLI");
       assert.ok(gentle);
-      assert.equal(gentle.detail.includes("/v5/cmd/gentle-ai@v5.1.0"), true);
+      assert.equal(gentle.detail.includes("/v5/cmd/gentle-ai@v5.3.1"), true);
       assert.equal(gentle.detail.includes("/v4/"), false);
       const skills = report.pillars.find((p) => p.id === "AGENT_TEAMS_LITE_SKILLS");
       assert.ok(skills);
@@ -80,8 +81,8 @@ describe("SPEC-155: EosGentlemanStackBridge Co-Governance Protocol", () => {
 
     const skillRegistry = fs.readFileSync(path.join(projectRoot, ".atl/skill-registry.md"), "utf8");
     assert.match(skillRegistry, /archived/i);
-    assert.match(skillRegistry, /v5\.1\.0/);
-    assert.match(skillRegistry, /v3\.7\.2/);
+    assert.match(skillRegistry, /v5\.3\.1/);
+    assert.match(skillRegistry, /v3\.8\.0/);
   });
 
   it("resolves extra tool paths across platforms and custom homeDir", () => {

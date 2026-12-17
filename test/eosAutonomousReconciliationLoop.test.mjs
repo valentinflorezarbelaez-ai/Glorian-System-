@@ -45,11 +45,7 @@ describe("SPEC-307: Autonomous Continuous Reconciliation Loop & High-Assurance S
       const found = observation.projects.find((p) => p.projectId === id);
       assert.ok(found, `Project ${id} must be observed in fleet`);
       assert.strictEqual(found.status, "REGISTERED");
-      if (id === "don-prospero") {
-        assert.strictEqual(found.productionUrl, "");
-      } else {
-        assert.ok(found.productionUrl.startsWith("https://"));
-      }
+      assert.ok(found.productionUrl.startsWith("https://"));
     }
   });
 

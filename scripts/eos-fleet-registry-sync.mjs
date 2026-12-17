@@ -179,7 +179,7 @@ const CANONICAL_FLEET_PROFILES = [
     match: (lower) => lower.includes("don-prospero"),
     id: "don-prospero",
     name: "Don Prospero — Field Collections & Microcredit Ledger Platform",
-    productionUrl: "",
+    productionUrl: "https://don-prospero.vercel.app",
     type: "fintech-collections-platform",
     cicdGateScript: "npm run verify",
   },

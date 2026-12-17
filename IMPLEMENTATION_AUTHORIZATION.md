@@ -3830,3 +3830,21 @@
   - `Don-Prospero/docs/plans/PLAN-001-FINANCIAL-CORE.md`
   - `Don-Prospero/docs/tasks/TASKS-001-FINANCIAL-CORE.md`
 - **Authorized Sign-off**: Valentín Flórez Arbeláez (Principal Architect & System Owner)
+
+---
+
+### `AUTH-2026-12-16-DON-PROSPERO-PHASE-2-4`
+
+- **Authorization Date**: 2026-12-16
+- **Change Identifier**: `DON-PROSPERO-PHASE-2-4` (`SPEC-002-FIELD-OPERATIONS`)
+- **Component**: `don-prospero` (`Don Prospero — Field Collections & Microcredit Ledger Platform`)
+- **Authorization Level**: `LEVEL_3_PRODUCTION_AUTHORIZED`
+- **Production URL**: `https://don-prospero.vercel.app`
+- **Scope**: Full v0.2 "Field Operations" delivery (Phases 2–4) and production deployment on Vercel + Neon PostgreSQL (`fragrant-sunset-32505484`): migration `0002_field_operations.sql` + least-privilege `dp_app` (`NOSUPERUSER NOBYPASSRLS`) role, hexagonal application/infrastructure layers (`41/41` tests PASS, V8 coverage `98.85%` lines / `94.16%` branches), Next.js 16 App Router API + Admin Control Tower + Read-Only Auditor Console + Offline-First `/cobrador` PWA, adversarial security/financial audit (`jd-judge-a` `0` findings `PASS`), PR #2 merged to `main` (`5a5de0c`), live Vercel HTTP & Browser QA verified.
+- **Preconditions Verified**: `REGISTERED`, `INTAKE_COMPLETE`, `SPECIFICATION_APPROVED`, `AUDIT_COMPLETE`, `OWNER_APPROVAL` (`2026-12-16T21:37:09-05:00`), `LEVEL_3_PRODUCTION_AUTHORIZED`.
+- **Governance & Spec Artifacts**:
+  - `Don-Prospero/openspec/specs/SPEC-002-FIELD-OPERATIONS.md`
+  - `Don-Prospero/docs/plans/PLAN-002-FIELD-OPERATIONS.md`
+  - `Don-Prospero/docs/tasks/TASKS-002-FIELD-OPERATIONS.md`
+  - `Don-Prospero/odd/tasks/phase-2-4-field-operations.md`
+- **Authorized Sign-off**: Valentín Flórez Arbeláez (Principal Architect & System Owner)

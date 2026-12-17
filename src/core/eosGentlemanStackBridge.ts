@@ -357,9 +357,9 @@ export interface GentlemanExternalCanon {
   readonly pinMatrix: GentlemanPinMatrix;
 }
 
-/** GitHub module path for current gentle-ai major (verified go.mod @ v5.1.0). */
+/** GitHub module path for current gentle-ai major (verified go.mod @ v5.3.1). */
 export const GENTLE_AI_GO_INSTALL =
-  "go install github.com/gentleman-programming/gentle-ai/v5/cmd/gentle-ai@v5.1.0" as const;
+  "go install github.com/gentleman-programming/gentle-ai/v5/cmd/gentle-ai@v5.3.1" as const;
 
 export const AGENT_TEAMS_LITE_UPSTREAM = deepFreeze({
   repositoryUrl: "https://github.com/Gentleman-Programming/agent-teams-lite.git",
@@ -413,8 +413,8 @@ export class EosGentlemanStackBridge {
     ]),
     pinMatrix: Object.freeze({
       githubReleasesSoT: Object.freeze({
-        "gentle-ai": "v5.1.0",
-        engram: "v3.7.2",
+        "gentle-ai": "v5.3.1",
+        engram: "v3.8.0",
         gga: "v2.10.1",
       }),
       siteMarketingObserved: Object.freeze({

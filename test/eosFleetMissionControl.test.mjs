@@ -43,8 +43,8 @@ describe("SPEC-125: EOS Fleet Mission Control Dashboard & Synthetic Health Senti
       // Sanity ceiling: 2s tolerates parallel-CI file I/O scheduling.
       assert.ok(durationMs < 2000, `Hermetic report ceiling: took ${durationMs}ms`);
       assert.equal(report.totalProjects, 11);
-      assert.equal(report.productionEndpointsCount, 10);
-      assert.equal(report.healthyEndpointsCount, 10);
+      assert.equal(report.productionEndpointsCount, 11);
+      assert.equal(report.healthyEndpointsCount, 11);
       assert.equal(report.fleetQuorumPercentage, 100);
       assert.ok(/^[0-9a-f]{64}$/.test(report.registrySha256));
     });
@@ -102,7 +102,7 @@ describe("SPEC-125: EOS Fleet Mission Control Dashboard & Synthetic Health Senti
       assert.ok(Array.isArray(response.result.content));
       const body = JSON.parse(response.result.content[0].text);
       assert.equal(body.totalProjects, 11);
-      assert.equal(body.productionEndpointsCount, 10);
+      assert.equal(body.productionEndpointsCount, 11);
       assert.ok(/^[0-9a-f]{64}$/.test(body.registrySha256));
     });
   });
@@ -139,7 +139,7 @@ describe("SPEC-125: EOS Fleet Mission Control Dashboard & Synthetic Health Senti
         // Success probe
         globalThis.fetch = async () => ({ status: 200 });
         const liveReport = await missionControl.generateReport({ probe: true });
-        assert.equal(liveReport.healthyEndpointsCount, 10);
+        assert.equal(liveReport.healthyEndpointsCount, 11);
         assert.equal(liveReport.fleetQuorumPercentage, 100);
         assert.ok(liveReport.averageLatencyMs >= 0);
 

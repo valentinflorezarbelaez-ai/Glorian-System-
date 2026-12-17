@@ -33,7 +33,7 @@ const projectRoot = path.resolve(__dirname, "..");
 test("ATL archive honesty: upstream is archived and gentle-ai install pin is /v5", () => {
   assert.equal(AGENT_TEAMS_LITE_UPSTREAM.archived, true);
   assert.ok(AGENT_TEAMS_LITE_UPSTREAM.liveSkillsSoT.includes(".agents/skills/"));
-  assert.equal(GENTLE_AI_GO_INSTALL.includes("gentle-ai/v5/cmd/gentle-ai@v5.1.0"), true);
+  assert.equal(GENTLE_AI_GO_INSTALL.includes("gentle-ai/v5/cmd/gentle-ai@v5.3.1"), true);
   assert.equal(GENTLE_AI_GO_INSTALL.includes("/v4/"), false);
 });
 
