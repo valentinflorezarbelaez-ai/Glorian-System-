@@ -1,6 +1,6 @@
 {
   "version": "11.0.0-autonomous-fleet-registry",
-  "updatedAt": "2026-12-17T21:46:33.413Z",
+  "updatedAt": "2026-12-17T21:49:40.664Z",
   "masterOrchestrator": "EOS System control plane (SPEC-124)",
   "complianceStandard": "EOS_CONSTITUTION_LAW_IV_EXTERNAL_WRITE_BARRIER",
   "totalFleetProjects": 11,
@@ -117,7 +117,7 @@
       "autoShipScript": "git push origin main",
       "ownerApproval": "OWNER_APPROVAL",
       "currentBranch": "main",
-      "headCommitSha": "5f8e8c981a2a690b5e47952257a3ca21fa777029"
+      "headCommitSha": "1bde32466998bdf869b5da45811e2844adaf59d2"
     },
     {
       "id": "donaciones",
@@ -215,5 +215,5 @@
       "headCommitSha": "06831ca7c4ba321185099a226759e11cd7fcbfc0"
     }
   ],
-  "registrySha256": "bad1860d4c84ca4ba54c841a1e23d75888ed0e7c19aa0224a4e0fa2d91e237fc"
+  "registrySha256": "89b2d61588e407934ad980d7035384ddef846e1cca015062dfcfe37666d823b1"
 }
