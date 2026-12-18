@@ -44,28 +44,24 @@
 ## Quickstart
 
 ```sh
-# 1. Prerequisites: Node.js >= 22.18 (built-in TypeScript type stripping)
+# 1. Check your Node.js version (>=22.18.0 and <25)
 node --version
 
-# 2. Clone and install pinned dev toolchain
-git clone [https://github.com/valentinflorezarbelaez-ai/Glorian-System-.git](https://github.com/valentinflorezarbelaez-ai/Glorian-System-.git)
+# 2. Clone the repository
+git clone https://github.com/valentinflorezarbelaez-ai/Glorian-System-.git
 cd Glorian-System-
+
+# 3. Inspect the checkout with the local CLI (read-only)
+node bin/eos.mjs flow inspect .
+
+# 4. Install the pinned development tools and run the canonical verification gate
 npm ci
-
-# 3. Verify the toolchain (typecheck + full test suite, ~3 min)
-npm run check
-
-# 4. Explore the CLI
-npx eos help             # show all available commands
-npx eos flow inspect .   # analyze current repository (read-only)
-
-# 5. Run the full 7-stage SecDevOps gate
-npm run test:ci
+npm run verify:strict
 ```
 
 ### System Requirements
 
-- **Node.js 22.18+** with built-in TypeScript type stripping.
+- **Node.js >=22.18.0 and <25** with built-in TypeScript type stripping.
 - **Zero third-party runtime dependencies** (`dependencies: {}`, enforced in CI).
 - **Git 2.30+** for sovereign repository hooks (`git config core.hooksPath .githooks`).
 - **Pinned Dev Toolchain:** Run `npm ci` to install the locked compiler and type definitions (`TypeScript 7`, `@types/node 24`).
