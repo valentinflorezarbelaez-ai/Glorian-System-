@@ -375,6 +375,6 @@
     "minimatch": "^11.0.10"
   },
   "optionalDependencies": {
-    "@typescript/typescript-linux-x64": "7.0.2"
+    "@typescript/typescript-linux-x64": "7.1.2"
   }
 }
