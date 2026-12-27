@@ -1,6 +1,6 @@
 {
   "version": "11.0.0-autonomous-fleet-registry",
-  "updatedAt": "2026-12-26T18:40:20.596Z",
+  "updatedAt": "2026-12-27T01:44:01.752Z",
   "masterOrchestrator": "EOS System control plane (SPEC-124)",
   "complianceStandard": "EOS_CONSTITUTION_LAW_IV_EXTERNAL_WRITE_BARRIER",
   "totalFleetProjects": 11,
@@ -98,7 +98,7 @@
       "autoShipScript": "git push origin main",
       "ownerApproval": "OWNER_APPROVAL",
       "currentBranch": "main",
-      "headCommitSha": "f37e3e2ed42a9fdf979fa821ecf59a2962eb9029"
+      "headCommitSha": "15b682309d6ae884f51c60aa193892c30875425d"
     },
     {
       "id": "don-prospero",
@@ -212,8 +212,8 @@
       "autoShipScript": "git push origin main",
       "ownerApproval": "OWNER_APPROVAL",
       "currentBranch": "main",
-      "headCommitSha": "eac6a6ab54ad6573780dca84bbb1bdb117410cf3"
+      "headCommitSha": "093e35ea321b6119f21006425f50bbcc3f6f9bef"
     }
   ],
-  "registrySha256": "306445757b3fe788dbaffa420207695ccfc39d67de8b7bbe1958886e9fc4f037"
+  "registrySha256": "48d2645a3403f1ef47b1d0cdaed1d031fdab10c9cead66ccc8f209dd4e82803e"
 }
